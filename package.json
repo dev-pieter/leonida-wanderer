@@ -1,0 +1,12 @@
+{
+  "name": "leonida-wanderer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:map": "node build/map.mjs",
+    "build:data": "node build/build.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.33.5"
+  }
+}

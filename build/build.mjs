@@ -57,13 +57,78 @@ function regionOf(str) {
 const regionsOf = (list) => [...new Set((Array.isArray(list) ? list : [list]).map(regionOf).filter(Boolean))];
 
 // ---------- locations ----------
+// Positions come from the GTADB community map (CC BY 4.0) where a landmark or district name matches;
+// everything else is moved with an affine fit from our original estimates to those matches.
+const gtadb = existsSync(join(here, 'research/gtadb-index.json')) ? read('research/gtadb-index.json') : null;
+const normKey = (s) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const AREA_TYPES = new Set(['district', 'town']);
+function gtadbMatch(l) {
+  if (!gtadb) return null;
+  const raw = [l.name, l.name.replace(/\s*\(.*?\)\s*/g, ' '), l.name.replace(/^the /i, ''), ...(overrides.aliases?.[l.id] || [])];
+  const keys = [...new Set(raw.map(normKey).filter(Boolean))];
+  const order = AREA_TYPES.has(l.type) ? ['areas', 'names'] : ['names', 'areas'];
+  for (const kind of order) for (const k of keys) {
+    const hit = gtadb[kind][k];
+    if (hit) return { x: hit.x, y: hit.y, via: `${kind}:${k}` };
+  }
+  return null;
+}
+function fitAffine(pairs) {
+  // least squares for [x', y'] = A [x, y, 1]
+  const solve = (getT) => {
+    const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [0, 0, 0];
+    for (const p of pairs) {
+      const r = [p.x, p.y, 1], t = getT(p);
+      for (let i = 0; i < 3; i++) { v[i] += r[i] * t; for (let j = 0; j < 3; j++) M[i][j] += r[i] * r[j]; }
+    }
+    // Gaussian elimination
+    for (let i = 0; i < 3; i++) {
+      let piv = i; for (let k = i + 1; k < 3; k++) if (Math.abs(M[k][i]) > Math.abs(M[piv][i])) piv = k;
+      [M[i], M[piv]] = [M[piv], M[i]]; [v[i], v[piv]] = [v[piv], v[i]];
+      for (let k = i + 1; k < 3; k++) { const f = M[k][i] / M[i][i]; for (let j = i; j < 3; j++) M[k][j] -= f * M[i][j]; v[k] -= f * v[i]; }
+    }
+    const x = [0, 0, 0];
+    for (let i = 2; i >= 0; i--) { let s = v[i]; for (let j = i + 1; j < 3; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+    return x;
+  };
+  const ax = solve((p) => p.tx), ay = solve((p) => p.ty);
+  return (x, y) => [ax[0] * x + ax[1] * y + ax[2], ay[0] * x + ay[1] * y + ay[2]];
+}
+const WORLD = gtadb ? gtadb.world : { w: +(100 * ASPECT).toFixed(2), h: 100 };
+let placeFix = (x, y) => [X(x), y];
+const matched = new Map();
+if (gtadb) {
+  for (const l of loc.locations) { const m = gtadbMatch(l); if (m) matched.set(l.id, m); }
+  let pairs = loc.locations.filter((l) => matched.has(l.id)).map((l) => ({ id: l.id, x: l.x, y: l.y, tx: matched.get(l.id).x, ty: matched.get(l.id).y }));
+  let f = fitAffine(pairs);
+  const err = (p) => { const [x, y] = f(p.x, p.y); return Math.hypot(x - p.tx, y - p.ty); };
+  const med = [...pairs.map(err)].sort((a, b) => a - b)[Math.floor(pairs.length / 2)];
+  const good = pairs.filter((p) => err(p) < Math.max(3 * med, 4));
+  f = fitAffine(good);
+  placeFix = (x, y) => f(x, y).map((v) => +v.toFixed(3));
+  const errs = good.map(err).sort((a, b) => a - b);
+  console.log(`gtadb: ${matched.size}/${loc.locations.length} places matched; affine fit on ${good.length}, median error ${errs[errs.length >> 1].toFixed(2)} units`);
+  const bad = pairs.filter((p) => !good.includes(p)).map((p) => `${p.id} (${err(p).toFixed(1)})`);
+  if (bad.length) console.log('  far from our estimate (kept GTADB position):', bad.join(', '));
+}
 const locations = loc.locations
   .filter((l) => regionIds.has(l.region))
-  .map((l) => ({
-    id: l.id, name: l.name, region: l.region, type: l.type,
-    x: X(l.x), y: l.y, description: l.description,
-    ...(l.confidence === 'low' ? { confidence: 'low' } : {}),
-  }));
+  .map((l) => {
+    const m = matched.get(l.id);
+    const [x, y] = m ? [m.x, m.y] : placeFix(l.x, l.y);
+    return {
+      id: l.id, name: l.name, region: l.region, type: l.type,
+      x: +(+x).toFixed(3), y: +(+y).toFixed(3), description: l.description,
+      ...(m ? {} : { approx: true }),
+      ...(l.confidence === 'low' ? { confidence: 'low' } : {}),
+    };
+  });
+for (const r of regions) {
+  r.polygons = r.polygons.map((poly) => poly.map(([x, y]) => placeFix(x / ASPECT, y)));
+  const pts = locations.filter((l) => l.region === r.id);
+  if (pts.length) r.labelAt = [median(pts.map((p) => p.x)), median(pts.map((p) => p.y))];
+}
+function median(a) { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }
 
 // Match free text ("Ocean Beach, Vice City") to the most specific known location.
 const norm = (s) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -287,7 +352,7 @@ const sources = [...new Set([...(loc.sources || []), ...(comp.sources || []), ..
   .filter((u) => /^https?:\/\//.test(u));
 
 const data = {
-  meta: { compiled: new Date().toISOString().slice(0, 10), world: { w: +(100 * ASPECT).toFixed(2), h: 100 }, sources },
+  meta: { compiled: new Date().toISOString().slice(0, 10), world: WORLD, sources, map: gtadb ? { texture: ['assets/map/leonida-2k.jpg', 'assets/map/leonida-4k.jpg'], height: 'assets/map/height.png', credit: 'Map tiles and landmark positions: GTADB.org contributors (CC BY 4.0)' } : null },
   regions, locations, tasks,
   travelModifiers: flavor.travelModifiers,
   ambient: flavor.ambient,

@@ -550,9 +550,89 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
   .sheet { left: 16px; right: 16px; bottom: 16px; width: auto; }
   .legend { font-size: 12px; gap: 10px; }
   .map-note { display: none; }
+  .legend { display: none; }
+  .map-credit { left: 12px; right: 12px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .marker.is-waypoint .marker-label { transform: translate(14px, -18px); }
+
+/* ---------- 3D map ---------- */
+.map-canvas { position: absolute; inset: 0; display: block; touch-action: none; }
+.map-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.m3, .r3, .m3-anchor, .m3-waypoint {
+  position: absolute; left: 0; top: 0;
+  will-change: transform;
+}
+.m3 {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 5px;
+  margin: 0; padding: 0; border: 0; background: none;
+  font: 600 13px var(--cond);
+  color: var(--sand);
+  cursor: pointer;
+  /* centre the dot on the projected point */
+  translate: -6px -6px;
+}
+.m3-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--dusk);
+  border: 2px solid var(--sand);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  flex: none;
+  transition: transform .15s;
+}
+.m3.has-tasks .m3-dot { border-color: var(--orange); border-width: 2.5px; }
+.m3.visited .m3-dot { background: var(--teal); border-color: var(--dusk); }
+.m3.visited.has-tasks .m3-dot { border-color: var(--orange); }
+.m3:hover .m3-dot, .m3:focus-visible .m3-dot { transform: scale(1.35); }
+.m3-label {
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--dusk), 0 0 3px var(--dusk), 0 1px 2px #000;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.map-overlay[data-zoom="near"] .m3-label,
+.map-overlay[data-zoom="mid"] .type-district .m3-label,
+.map-overlay[data-zoom="mid"] .type-town .m3-label,
+.m3:hover .m3-label, .m3:focus-visible .m3-label,
+.m3.is-waypoint .m3-label { opacity: 1; }
+.map-overlay[data-zoom="far"] .m3:not(.is-waypoint):not(.has-tasks) .m3-dot { width: 8px; height: 8px; border-width: 1.5px; }
+.map-overlay[data-zoom="far"] .m3 { translate: -4px -4px; }
+.m3.is-waypoint { z-index: 3; }
+.m3.is-waypoint .m3-label { font-size: 15px; color: var(--orange); translate: 18px -30px; }
+.r3 {
+  pointer-events: auto;
+  translate: -50% -50%;
+  border: 0; background: none; padding: 2px 6px;
+  font: 400 26px var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sand);
+  text-shadow: 0 2px 10px rgba(30, 16, 51, 0.9), 0 0 2px rgba(30, 16, 51, 0.9);
+  opacity: 0.85;
+  cursor: pointer;
+  transition: opacity .25s;
+}
+.r3.active { color: var(--region); }
+.map-overlay[data-zoom="mid"] .r3 { opacity: 0.35; font-size: 20px; }
+.map-overlay[data-zoom="near"] .r3 { opacity: 0; pointer-events: none; }
+.map-overlay[data-zoom="far"] .m3-label { display: none; }
+.m3-anchor {
+  width: 12px; height: 12px;
+  translate: -6px -6px;
+  background: var(--orange);
+  border: 2px solid var(--dusk);
+  rotate: 45deg;
+  box-shadow: 0 0 10px rgba(255, 154, 60, 0.8);
+}
+.m3-waypoint { translate: -20px -42px; z-index: 4; filter: drop-shadow(0 0 10px rgba(255, 79, 154, 0.9)); }
+.map-credit {
+  position: absolute; right: 14px; bottom: 10px; margin: 0;
+  font: 500 12px var(--cond); color: var(--sand-dim);
+  text-shadow: 0 1px 2px #000;
+}
+.map-credit a { color: inherit; }
+.map-btn[aria-pressed="true"] { border-color: var(--pink); color: var(--pink); }

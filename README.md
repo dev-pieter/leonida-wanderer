@@ -4,14 +4,17 @@ A fan-made exploration companion for GTA VI. Hit **Start exploring** to get a ra
 
 - No backend. Static HTML/CSS/JS, deployed with GitHub Pages.
 - Settings has export/import so you can move progress between devices.
-- The map is a stylised sketch and positions are approximate.
+- The 3D map (three.js) uses the community map from [GTADB.org](https://map.gtadb.org) (tiles and landmark positions, CC BY 4.0, © GTADB.org and contributors). Changes: tiles stitched and downscaled; relief is our own approximation derived from the shaded render. Places without a GTADB match are positioned with an affine fit and flagged as approximate.
 
 ## Data
 
 `js/data.js` is generated from the research files in `build/research/`:
 
 ```sh
-node build/build.mjs
+npm install
+# one-time: sparse checkout of GTADB data (see the header of build/map.mjs)
+npm run build:map    # stitched texture, relief, landmark index
+npm run build:data   # js/data.js
 ```
 
 The research was compiled from community guides in December 2026. Sources are listed in the app's Settings tab. Hand-written travel rules and "while you're there" prompts live in `build/flavor.json`.

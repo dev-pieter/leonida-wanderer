@@ -68,25 +68,33 @@ export function createMap(container, data, { onSelect } = {}) {
   const markerLayer = el('g', { class: 'markers' }, world);
   const waypointLayer = el('g', { class: 'waypoint-layer' }, world);
 
-  // Extra land shapes (islands / coastline filler) drawn under the regions.
-  for (const shape of data.landShapes || []) {
-    el('path', { d: smoothPath(shape.points, shape.tension ?? 0.5), fill: 'url(#land)' }, landLayer);
-  }
-  for (const r of data.regions) {
-    const polys = r.polygons || [r.polygon];
-    for (const poly of polys) {
-      el('path', { d: smoothPath(poly, r.tension ?? 0.5), fill: 'url(#land)' }, landLayer);
-      const path = el('path', {
-        d: smoothPath(poly, r.tension ?? 0.5),
-        class: 'region-shape',
-        'data-region': r.id,
-        style: `--region:${r.color}`,
-      }, regionLayer);
-      path.addEventListener('click', () => onSelect?.({ type: 'region', region: r }));
+  if (data.meta?.map?.texture) {
+    // Real map render underneath; region outlines are only used for hit-testing labels.
+    el('image', { href: data.meta.map.texture[0], x: 0, y: 0, width: (data.meta.world.w) * S, height: data.meta.world.h * S, preserveAspectRatio: 'none' }, landLayer);
+    landLayer.removeAttribute('filter');
+    for (const r of data.regions) {
+      const [lx, ly] = r.labelAt || centroid(r.polygon || r.polygons[0]);
+      const t = el('text', { x: lx * S, y: ly * S, class: 'region-label', 'text-anchor': 'middle', 'data-region': r.id }, labelLayer);
+      t.textContent = r.name;
+      t.style.pointerEvents = 'auto';
+      t.style.cursor = 'pointer';
+      t.addEventListener('click', () => onSelect?.({ type: 'region', region: r }));
     }
-    const [lx, ly] = r.labelAt || centroid(r.polygon || r.polygons[0]);
-    const t = el('text', { x: lx * S, y: ly * S, class: 'region-label', 'text-anchor': 'middle' }, labelLayer);
-    t.textContent = r.name;
+  } else {
+    for (const shape of data.landShapes || []) {
+      el('path', { d: smoothPath(shape.points, shape.tension ?? 0.5), fill: 'url(#land)' }, landLayer);
+    }
+    for (const r of data.regions) {
+      const polys = r.polygons || [r.polygon];
+      for (const poly of polys) {
+        el('path', { d: smoothPath(poly, r.tension ?? 0.5), fill: 'url(#land)' }, landLayer);
+        const path = el('path', { d: smoothPath(poly, r.tension ?? 0.5), class: 'region-shape', 'data-region': r.id, style: `--region:${r.color}` }, regionLayer);
+        path.addEventListener('click', () => onSelect?.({ type: 'region', region: r }));
+      }
+      const [lx, ly] = r.labelAt || centroid(r.polygon || r.polygons[0]);
+      const t = el('text', { x: lx * S, y: ly * S, class: 'region-label', 'text-anchor': 'middle' }, labelLayer);
+      t.textContent = r.name;
+    }
   }
 
   // Location markers

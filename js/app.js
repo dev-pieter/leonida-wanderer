@@ -2,6 +2,7 @@ import DATA from './data.js';
 import * as store from './store.js';
 import { createGenerator } from './generator.js';
 import { createMap } from './map.js';
+import { createMap3D, webglAvailable } from './map3d.js';
 
 const KINDS = {
   mission: 'Side mission',
@@ -26,7 +27,10 @@ let state = store.load();
 const gen = createGenerator(DATA);
 const ui = { tab: 'explore', kind: 'all', region: 'all', status: 'open', q: '', limit: 60 };
 
-const map = createMap($('#map'), DATA, { onSelect: openSheet });
+const map = DATA.meta.map && webglAvailable()
+  ? createMap3D($('#map'), DATA, { onSelect: openSheet })
+  : createMap($('#map'), DATA, { onSelect: openSheet });
+if (!map.toggleTilt) $('#tiltBtn').hidden = true;
 
 function persist() {
   if (!store.save(state)) toast('Progress could not be saved in this browser');
@@ -365,7 +369,8 @@ function renderSettings() {
     <div class="field"><span>Start over</span>
       <div class="btn-row"><button class="btn" id="resetBtn">Clear all progress</button></div>
     </div>
-    <p class="fineprint">Fan-made companion, not affiliated with Rockstar Games or Take-Two. The map is a stylised sketch and positions are approximate.
+    <p class="fineprint">Fan-made companion, not affiliated with Rockstar Games or Take-Two.
+    Map tiles and landmark positions: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.org</a> and contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Tiles are stitched and downscaled here, and the 3D relief is an approximation derived from them, not GTADB's elevation data.
     Content compiled ${esc(DATA.meta?.compiled || '')} from community guides${DATA.meta?.sources?.length ? `: ${DATA.meta.sources.slice(0, 12).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}` : ''}.</p>`;
 }
 
@@ -380,7 +385,7 @@ function openSheet(sel) {
     body.innerHTML = `
       <span class="run-region" style="--rc:${r?.color}">${esc(r?.name)}</span>
       <h3 id="sheetTitle">${esc(l.name)}</h3>
-      <p>${esc(l.description || '')}</p>
+      <p>${esc(l.description || '')}${l.approx ? ' <span class="confidence-low">Map position is approximate.</span>' : ''}</p>
       <div class="btn-row">
         <button class="btn btn-go" style="font-size:20px;padding:12px" data-waypoint="${l.id}">Explore from here</button>
       </div>
@@ -461,6 +466,7 @@ document.addEventListener('click', (e) => {
   if (b.id === 'zoomIn') return map.zoomIn();
   if (b.id === 'zoomOut') return map.zoomOut();
   if (b.id === 'zoomReset') return map.reset();
+  if (b.id === 'tiltBtn') { const on = map.toggleTilt(); b.setAttribute('aria-pressed', String(on)); return; }
 });
 
 document.addEventListener('change', (e) => {
