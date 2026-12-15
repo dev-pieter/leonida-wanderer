@@ -1,0 +1,3291 @@
+{
+ "map_meta": {
+  "basis": "Rockstar official printable Leonida map (19 Nov 2026), 2805x3840 px portrait",
+  "aspect_w_over_h": 0.73,
+  "grid": {
+   "columns": "1-9 west->east",
+   "rows": "A-M north->south",
+   "to_xy": "x=(col-0.5)/9*100, y=(rowIndex+0.5)/13*100 (A=0)"
+  },
+  "counties": [
+   "Lummox (north)",
+   "Kelly (west & centre)",
+   "Leonard (north-east)",
+   "Vice-Dale (south-east)",
+   "Mariana (south-west & Keys)"
+  ],
+  "water": [
+   "Gulf of Leonida (west)",
+   "Atlantic Ocean (east)",
+   "Leonida Bay & Leonida Straits (south)",
+   "Catalan Bay (Vice City)",
+   "Lake Leonida (centre)"
+  ]
+ },
+ "regions": [
+  {
+   "id": "mount_kalaga",
+   "name": "Mount Kalaga National Park",
+   "county": "Lummox County",
+   "description": "Leonida's wild northern frontier: pine forest, red-rock canyons, a dammed reservoir and lakes, old gold-mining country and backwoods towns where people hunt, fish, kayak and go off-road.",
+   "bbox": [
+    28,
+    4,
+    74,
+    30
+   ],
+   "color_hint": "#4F7A4A",
+   "polygon": [
+    [
+     30,
+     22
+    ],
+    [
+     36,
+     14
+    ],
+    [
+     44,
+     8
+    ],
+    [
+     52,
+     6
+    ],
+    [
+     60,
+     9
+    ],
+    [
+     68,
+     11
+    ],
+    [
+     70,
+     16
+    ],
+    [
+     68,
+     24
+    ],
+    [
+     60,
+     27
+    ],
+    [
+     50,
+     28
+    ],
+    [
+     42,
+     29
+    ],
+    [
+     33,
+     28
+    ]
+   ],
+   "islands": [
+    [
+     [
+      34,
+      6
+     ],
+     [
+      40,
+      5
+     ],
+     [
+      42,
+      9
+     ],
+     [
+      36,
+      10
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "port_gellhorn",
+   "name": "Port Gellhorn & the Gulf Coast",
+   "county": "Kelly County",
+   "description": "Leonida's 'forgotten coast': a faded Gulf port town of cheap motels, trailer courts, a rusting fun fair and a working harbour, with sleepier beach towns like Capri and barrier islands strung down the coast.",
+   "bbox": [
+    8,
+    22,
+    44,
+    64
+   ],
+   "color_hint": "#C98B4B",
+   "polygon": [
+    [
+     30,
+     22
+    ],
+    [
+     33,
+     28
+    ],
+    [
+     38,
+     32
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     44,
+     46
+    ],
+    [
+     42,
+     52
+    ],
+    [
+     36,
+     58
+    ],
+    [
+     30,
+     62
+    ],
+    [
+     26,
+     62
+    ],
+    [
+     25,
+     56
+    ],
+    [
+     24,
+     48
+    ],
+    [
+     16,
+     39
+    ],
+    [
+     23,
+     34
+    ],
+    [
+     24,
+     28
+    ]
+   ],
+   "islands": [
+    [
+     [
+      20,
+      25
+     ],
+     [
+      24,
+      26
+     ],
+     [
+      23,
+      29
+     ],
+     [
+      19,
+      29
+     ]
+    ],
+    [
+     [
+      16,
+      56
+     ],
+     [
+      20,
+      55
+     ],
+     [
+      18,
+      62
+     ],
+     [
+      14,
+      63
+     ]
+    ],
+    [
+     [
+      10,
+      44
+     ],
+     [
+      14,
+      44
+     ],
+     [
+      14,
+      48
+     ],
+     [
+      10,
+      48
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "ambrosia",
+   "name": "Ambrosia",
+   "county": "Kelly / Leonard County (sources differ)",
+   "description": "Sugar-country heartland around Lake Leonida: a refinery company town ruled by bikers, dirt tracks and demolition derbies, dairy farms and citrus groves, and roadside kitsch in Frogswater and Emerald Springs.",
+   "bbox": [
+    38,
+    24,
+    68,
+    47
+   ],
+   "color_hint": "#D9B44A",
+   "polygon": [
+    [
+     33,
+     28
+    ],
+    [
+     42,
+     29
+    ],
+    [
+     50,
+     28
+    ],
+    [
+     60,
+     27
+    ],
+    [
+     68,
+     24
+    ],
+    [
+     66,
+     28
+    ],
+    [
+     64,
+     39
+    ],
+    [
+     60,
+     44
+    ],
+    [
+     54,
+     46
+    ],
+    [
+     44,
+     46
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     38,
+     32
+    ]
+   ],
+   "islands": []
+  },
+  {
+   "id": "leonard_coast",
+   "name": "Leonard County (North-East Coast)",
+   "county": "Leonard County",
+   "description": "Not one of Rockstar's six marketing regions but a full county on the official map: old-money Waning Sands estates, the Vinewood Beach strip, Millport's harbour, lagoon islands and the Belville suburbs just north of the city.",
+   "bbox": [
+    62,
+    10,
+    90,
+    43
+   ],
+   "color_hint": "#E58FB0",
+   "polygon": [
+    [
+     68,
+     11
+    ],
+    [
+     74,
+     14
+    ],
+    [
+     80,
+     18
+    ],
+    [
+     84,
+     22
+    ],
+    [
+     87,
+     30
+    ],
+    [
+     88,
+     38
+    ],
+    [
+     86,
+     42
+    ],
+    [
+     80,
+     42
+    ],
+    [
+     72,
+     41
+    ],
+    [
+     64,
+     39
+    ],
+    [
+     66,
+     28
+    ],
+    [
+     68,
+     24
+    ],
+    [
+     70,
+     16
+    ]
+   ],
+   "islands": []
+  },
+  {
+   "id": "vice_city",
+   "name": "Vice City",
+   "county": "Vice-Dale County",
+   "description": "The neon, glass-tower metropolis of Leonida: art deco Ocean Beach, a downtown of luxury high-rises and clubs, Cuban and Haitian neighbourhoods, a bay full of billionaire islands, the port and the airport.",
+   "bbox": [
+    53,
+    36,
+    96,
+    67
+   ],
+   "color_hint": "#E0508F",
+   "polygon": [
+    [
+     64,
+     39
+    ],
+    [
+     72,
+     41
+    ],
+    [
+     80,
+     42
+    ],
+    [
+     77,
+     46
+    ],
+    [
+     77,
+     52
+    ],
+    [
+     75,
+     56
+    ],
+    [
+     72,
+     60
+    ],
+    [
+     70,
+     63
+    ],
+    [
+     66,
+     66
+    ],
+    [
+     60,
+     64
+    ],
+    [
+     56,
+     60
+    ],
+    [
+     54,
+     54
+    ],
+    [
+     54,
+     46
+    ],
+    [
+     60,
+     44
+    ]
+   ],
+   "islands": [
+    [
+     [
+      82.5,
+      42.3
+     ],
+     [
+      86.5,
+      42.3
+     ],
+     [
+      89,
+      48
+     ],
+     [
+      88,
+      57
+     ],
+     [
+      84,
+      57
+     ],
+     [
+      82,
+      47
+     ]
+    ],
+    [
+     [
+      77,
+      46
+     ],
+     [
+      82.5,
+      46
+     ],
+     [
+      82.5,
+      47.6
+     ],
+     [
+      77,
+      47.6
+     ]
+    ],
+    [
+     [
+      77.5,
+      48.8
+     ],
+     [
+      79.5,
+      48.8
+     ],
+     [
+      79.5,
+      50.8
+     ],
+     [
+      77.5,
+      50.8
+     ]
+    ],
+    [
+     [
+      79,
+      53
+     ],
+     [
+      83,
+      53
+     ],
+     [
+      83,
+      56
+     ],
+     [
+      79,
+      56
+     ]
+    ],
+    [
+     [
+      88.5,
+      58
+     ],
+     [
+      92,
+      58
+     ],
+     [
+      92,
+      60.5
+     ],
+     [
+      88.5,
+      60.5
+     ]
+    ],
+    [
+     [
+      74,
+      61
+     ],
+     [
+      78,
+      60.5
+     ],
+     [
+      78,
+      65
+     ],
+     [
+      74,
+      65.5
+     ]
+    ],
+    [
+     [
+      79,
+      62
+     ],
+     [
+      82,
+      62
+     ],
+     [
+      82,
+      66
+     ],
+     [
+      79,
+      66
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "grassrivers",
+   "name": "Grassrivers",
+   "county": "Mariana County (Buckskin Swamp is Kelly County)",
+   "description": "Leonida's Everglades: endless sawgrass, mangrove channels and gator-filled marsh crossed by airboats, with fish camps, RV parks, a prison town and the scrappy waterfront village of Watson Bay on the southern coast.",
+   "bbox": [
+    30,
+    44,
+    68,
+    80
+   ],
+   "color_hint": "#6E9B5C",
+   "polygon": [
+    [
+     44,
+     46
+    ],
+    [
+     54,
+     46
+    ],
+    [
+     54,
+     54
+    ],
+    [
+     56,
+     60
+    ],
+    [
+     60,
+     64
+    ],
+    [
+     66,
+     66
+    ],
+    [
+     62,
+     70
+    ],
+    [
+     58,
+     72
+    ],
+    [
+     54,
+     76
+    ],
+    [
+     50,
+     79
+    ],
+    [
+     44,
+     78
+    ],
+    [
+     38,
+     78
+    ],
+    [
+     32,
+     74
+    ],
+    [
+     28,
+     68
+    ],
+    [
+     30,
+     62
+    ],
+    [
+     36,
+     58
+    ],
+    [
+     42,
+     52
+    ]
+   ],
+   "islands": []
+  },
+  {
+   "id": "leonida_keys",
+   "name": "Leonida Keys",
+   "county": "Mariana County",
+   "description": "A sun-bleached chain of bridge-linked keys trailing south-west from the mainland: dive bars, marinas, shipwreck dives, eccentric locals, and a military air station at Mile Zero at the end of the road.",
+   "bbox": [
+    12,
+    64,
+    78,
+    95
+   ],
+   "color_hint": "#3FB8C4",
+   "polygon": [
+    [
+     60,
+     70
+    ],
+    [
+     66,
+     70
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     70,
+     77
+    ],
+    [
+     66,
+     82
+    ],
+    [
+     60,
+     86
+    ],
+    [
+     52,
+     88
+    ],
+    [
+     44,
+     91
+    ],
+    [
+     34,
+     92
+    ],
+    [
+     24,
+     92
+    ],
+    [
+     14,
+     86
+    ],
+    [
+     13,
+     80
+    ],
+    [
+     20,
+     79
+    ],
+    [
+     26,
+     85
+    ],
+    [
+     34,
+     86
+    ],
+    [
+     44,
+     85
+    ],
+    [
+     52,
+     82
+    ],
+    [
+     57,
+     79
+    ],
+    [
+     59,
+     74
+    ]
+   ],
+   "islands": [
+    [
+     [
+      58,
+      71
+     ],
+     [
+      64,
+      71
+     ],
+     [
+      64,
+      74
+     ],
+     [
+      58,
+      74
+     ]
+    ],
+    [
+     [
+      66,
+      72
+     ],
+     [
+      71,
+      72
+     ],
+     [
+      71,
+      76
+     ],
+     [
+      66,
+      76
+     ]
+    ],
+    [
+     [
+      64,
+      76
+     ],
+     [
+      66,
+      77
+     ],
+     [
+      59,
+      84
+     ],
+     [
+      56,
+      84
+     ]
+    ],
+    [
+     [
+      52,
+      82
+     ],
+     [
+      56,
+      82
+     ],
+     [
+      56,
+      85
+     ],
+     [
+      52,
+      85
+     ]
+    ],
+    [
+     [
+      46,
+      83
+     ],
+     [
+      50,
+      83
+     ],
+     [
+      50,
+      86
+     ],
+     [
+      46,
+      86
+     ]
+    ],
+    [
+     [
+      37,
+      86
+     ],
+     [
+      43,
+      86
+     ],
+     [
+      43,
+      90
+     ],
+     [
+      37,
+      90
+     ]
+    ],
+    [
+     [
+      25,
+      87
+     ],
+     [
+      33,
+      87
+     ],
+     [
+      33,
+      91
+     ],
+     [
+      25,
+      91
+     ]
+    ],
+    [
+     [
+      14,
+      80
+     ],
+     [
+      20,
+      80
+     ],
+     [
+      20,
+      84
+     ],
+     [
+      14,
+      84
+     ]
+    ],
+    [
+     [
+      24.5,
+      64.5
+     ],
+     [
+      28,
+      64.5
+     ],
+     [
+      28,
+      67.5
+     ],
+     [
+      24.5,
+      67.5
+     ]
+    ]
+   ]
+  }
+ ],
+ "locations": [
+  {
+   "id": "mount_kalaga_np",
+   "name": "Mount Kalaga National Park",
+   "region": "mount_kalaga",
+   "type": "nature",
+   "x": 48,
+   "y": 22,
+   "description": "Forested national park filling Lummox County: canyons, rivers and lookouts for hunting, fishing, kayaking and off-roading.",
+   "confidence": "high",
+   "county": "Lummox",
+   "official_grid": "C5"
+  },
+  {
+   "id": "grayson",
+   "name": "Grayson",
+   "region": "mount_kalaga",
+   "type": "town",
+   "x": 38,
+   "y": 19,
+   "description": "Backwoods town on Leonida's north-west coast with a train station; start of the Animal Crackers off-road races.",
+   "confidence": "high",
+   "county": "Lummox",
+   "official_grid": "C4"
+  },
+  {
+   "id": "bonanza",
+   "name": "Bonanza",
+   "region": "mount_kalaga",
+   "type": "town",
+   "x": 50,
+   "y": 12,
+   "description": "Remote northern mining settlement near the top of the state.",
+   "confidence": "high",
+   "county": "Lummox",
+   "official_grid": "B5"
+  },
+  {
+   "id": "moreau",
+   "name": "Moreau",
+   "region": "mount_kalaga",
+   "type": "town",
+   "x": 50,
+   "y": 18,
+   "description": "Mill town in the hills of Mount Kalaga, home of a big paper mill.",
+   "confidence": "high",
+   "county": "Lummox",
+   "official_grid": "C5"
+  },
+  {
+   "id": "manifest_canyon",
+   "name": "Manifest Canyon",
+   "region": "mount_kalaga",
+   "type": "nature",
+   "x": 39,
+   "y": 26,
+   "description": "Red-rock canyon country with an observatory, an apple orchard and a hilltop monument.",
+   "confidence": "high",
+   "county": "Lummox",
+   "official_grid": "D4"
+  },
+  {
+   "id": "lake_tallaloko",
+   "name": "Lake Tallaloko",
+   "region": "mount_kalaga",
+   "type": "nature",
+   "x": 60,
+   "y": 19,
+   "description": "Large northern lake with a lakeside resort on its west shore, a waterfall and a dig camp on its east shore.",
+   "confidence": "high",
+   "county": "Lummox",
+   "official_grid": "C6"
+  },
+  {
+   "id": "dawson_dam",
+   "name": "Dawson Dam & Kalaga Reservoir",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 55,
+   "y": 23,
+   "description": "Dam at the north end of Kalaga Reservoir, west of Lake Tallaloko; base-jump cliffs above it.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "macalister_gold_mine",
+   "name": "MacAlister Gold Mine",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 46,
+   "y": 14,
+   "description": "Old gold mine near Bonanza with the giant 'Bonanza Giant' miner statue.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "featherstone_islands",
+   "name": "Featherstone Islands",
+   "region": "mount_kalaga",
+   "type": "nature",
+   "x": 38,
+   "y": 8,
+   "description": "Offshore islands north of the mainland; a shipwreck (the Meerwunder) and C0-B8 rocket debris lie here.",
+   "confidence": "high",
+   "county": "Lummox",
+   "official_grid": "B4"
+  },
+  {
+   "id": "hoffman_observatory",
+   "name": "Hoffman Observatory",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 37,
+   "y": 24.5,
+   "description": "Domed observatory on the rim of Manifest Canyon (WAiNK landmark).",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "farmer_scrumpy_orchard",
+   "name": "Farmer Scrumpy's Apple Orchard",
+   "region": "mount_kalaga",
+   "type": "business",
+   "x": 41,
+   "y": 27,
+   "description": "Roadside apple orchard landmark in Manifest Canyon.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "monument_leonidan_supremacy",
+   "name": "Monument of Leonidan Supremacy",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 40.5,
+   "y": 25,
+   "description": "Tall white fluted column with a broken gold globe and bronze horse and unicorn statues on a rocky hilltop.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "lovers_lookout",
+   "name": "Lovers Lookout",
+   "region": "mount_kalaga",
+   "type": "nature",
+   "x": 38,
+   "y": 27.5,
+   "description": "Scenic canyon overlook in Manifest Canyon.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "lawton_paper_mill",
+   "name": "Lawton Co. Paper Mill",
+   "region": "mount_kalaga",
+   "type": "business",
+   "x": 51.5,
+   "y": 18.5,
+   "description": "Smoke-stacked paper mill that dominates Moreau.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "outlaws_cabin",
+   "name": "Outlaw's Cabin",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 48,
+   "y": 17,
+   "description": "Lonely backwoods cabin near Moreau.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "bonanza_giant",
+   "name": "Bonanza Giant",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 45.5,
+   "y": 13.5,
+   "description": "Giant roadside miner statue at the MacAlister Gold Mine.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "tallaloko_amphitheater",
+   "name": "Tallaloko Amphitheater",
+   "region": "mount_kalaga",
+   "type": "venue",
+   "x": 57,
+   "y": 21.5,
+   "description": "Outdoor amphitheater about 450 m north-east of Dawson Dam.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "kalaga_lookout",
+   "name": "Kalaga Lookout",
+   "region": "mount_kalaga",
+   "type": "nature",
+   "x": 54,
+   "y": 22,
+   "description": "Clifftop lookout above Dawson Dam with views over the park.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "tallaloko_resort",
+   "name": "Tallaloko Lakeside Resort",
+   "region": "mount_kalaga",
+   "type": "business",
+   "x": 58,
+   "y": 18.5,
+   "description": "Lakeside resort on the west/north-west shore of Lake Tallaloko.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "tallaloko_waterfall",
+   "name": "Tallaloko Waterfall",
+   "region": "mount_kalaga",
+   "type": "nature",
+   "x": 62,
+   "y": 17.5,
+   "description": "Waterfall meditation spot in the Tallaloko area.",
+   "confidence": "low",
+   "county": "Lummox"
+  },
+  {
+   "id": "grayson_assembly",
+   "name": "Grayson Assembly",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 39,
+   "y": 18,
+   "description": "WAiNK landmark in Grayson.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "imperial_spanish_ruins",
+   "name": "Imperial Spanish Ruins",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 36.5,
+   "y": 20,
+   "description": "Old Spanish colonial ruins near Grayson.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "chariot_to_valhalla",
+   "name": "Chariot to Valhalla",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 40,
+   "y": 21,
+   "description": "Motorcycle chariot sculpture pulled by metal horses at a Rockledge Rd lookout near Grayson.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "junkyard_trex",
+   "name": "Junkyard T-Rex",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 53,
+   "y": 24.5,
+   "description": "Dinosaur built from hubcaps and scrap over a wrecked car in a farm junkyard near Dawson Dam.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "fossilized_prints",
+   "name": "Fossilized Prints",
+   "region": "mount_kalaga",
+   "type": "nature",
+   "x": 49,
+   "y": 19.5,
+   "description": "Dinosaur footprints in the rock near Moreau.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "wreck_meerwunder",
+   "name": "Wreck of the Meerwunder",
+   "region": "mount_kalaga",
+   "type": "landmark",
+   "x": 37,
+   "y": 7.5,
+   "description": "Shipwreck on the Featherstone Islands.",
+   "confidence": "medium",
+   "county": "Lummox"
+  },
+  {
+   "id": "port_gellhorn",
+   "name": "Port Gellhorn",
+   "region": "port_gellhorn",
+   "type": "town",
+   "x": 27,
+   "y": 35,
+   "description": "Run-down Gulf port town: trailer courts, motels, a strip club, a bowling alley and a working harbour.",
+   "confidence": "high",
+   "county": "Kelly",
+   "official_grid": "E3"
+  },
+  {
+   "id": "wild_hog_point",
+   "name": "Wild Hog Point",
+   "region": "port_gellhorn",
+   "type": "nature",
+   "x": 23,
+   "y": 39.5,
+   "description": "Headland across the bay west of Port Gellhorn with a long airfield runway and a radar base.",
+   "confidence": "medium",
+   "county": "Kelly",
+   "official_grid": "E3/F3"
+  },
+  {
+   "id": "draper_island",
+   "name": "Draper Island",
+   "region": "port_gellhorn",
+   "type": "nature",
+   "x": 22,
+   "y": 27,
+   "description": "Island in Draper Bay, north of Port Gellhorn.",
+   "confidence": "high",
+   "county": "Kelly",
+   "official_grid": "D2-D3"
+  },
+  {
+   "id": "gellhorn",
+   "name": "Gellhorn",
+   "region": "port_gellhorn",
+   "type": "town",
+   "x": 37,
+   "y": 45,
+   "description": "Inland South Kelly County town east of the coast, near the I-404 and the raceway.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "capri",
+   "name": "Capri",
+   "region": "port_gellhorn",
+   "type": "town",
+   "x": 28,
+   "y": 54,
+   "description": "Laid-back Gulf beach town with a round plaza and gazebo, a pier, Tortoise Lake and a medical center.",
+   "confidence": "high",
+   "county": "Kelly"
+  },
+  {
+   "id": "belpoint",
+   "name": "Belpoint",
+   "region": "port_gellhorn",
+   "type": "town",
+   "x": 18,
+   "y": 58,
+   "description": "Chain of thin barrier islands across Capri Sound with a lighthouse; coast-guard waters.",
+   "confidence": "high",
+   "county": "Kelly",
+   "official_grid": "H2"
+  },
+  {
+   "id": "crude_islands",
+   "name": "Crude Islands",
+   "region": "port_gellhorn",
+   "type": "nature",
+   "x": 12,
+   "y": 46,
+   "description": "Remote islands off the west coast (hovercraft crash site).",
+   "confidence": "low",
+   "county": "Kelly"
+  },
+  {
+   "id": "gellhorn_fun_fair",
+   "name": "Gellhorn Fun Fair",
+   "region": "port_gellhorn",
+   "type": "venue",
+   "x": 26.5,
+   "y": 38.5,
+   "description": "Abandoned amusement park with a rusted, overgrown Ferris wheel at Port Gellhorn's south tip on Shore Dr.",
+   "confidence": "high",
+   "county": "Kelly"
+  },
+  {
+   "id": "delights_cabaret",
+   "name": "Delights Cabaret",
+   "region": "port_gellhorn",
+   "type": "venue",
+   "x": 29.5,
+   "y": 35,
+   "description": "Rundown strip club on Glenwood Ave, on Port Gellhorn's main strip.",
+   "confidence": "high",
+   "county": "Kelly"
+  },
+  {
+   "id": "kingpin_bowling",
+   "name": "Kingpin Bowling",
+   "region": "port_gellhorn",
+   "type": "business",
+   "x": 28,
+   "y": 36,
+   "description": "Bowling alley doubling as a gang front.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "la_cascara_motel",
+   "name": "La Cascara Motel",
+   "region": "port_gellhorn",
+   "type": "business",
+   "x": 26,
+   "y": 36.5,
+   "description": "Seedy roadside motel in Port Gellhorn.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "monument_of_leonida",
+   "name": "Monument of Leonida",
+   "region": "port_gellhorn",
+   "type": "landmark",
+   "x": 32,
+   "y": 33.5,
+   "description": "Tall stepped tower with a flag on a wooded hilltop east of Port Gellhorn.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "henderson_medical",
+   "name": "Henderson Medical Center",
+   "region": "port_gellhorn",
+   "type": "business",
+   "x": 28,
+   "y": 34,
+   "description": "Hospital on the main road through Port Gellhorn.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "circles_of_hell_house",
+   "name": "Circles of Hell House",
+   "region": "port_gellhorn",
+   "type": "landmark",
+   "x": 25.5,
+   "y": 33.5,
+   "description": "Easter-egg house in Port Gellhorn.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "gellhorn_ufo",
+   "name": "UFO (Port Gellhorn)",
+   "region": "port_gellhorn",
+   "type": "landmark",
+   "x": 30,
+   "y": 30.5,
+   "description": "Easter-egg UFO site near Port Gellhorn.",
+   "confidence": "low",
+   "county": "Kelly"
+  },
+  {
+   "id": "scattered_pines",
+   "name": "Scattered Pines trailer court",
+   "region": "port_gellhorn",
+   "type": "landmark",
+   "x": 29,
+   "y": 37.5,
+   "description": "Trailer court in Port Gellhorn, home of a drug-spot robbery tip.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "rodgers_ranch",
+   "name": "Rodgers Ranch & Shooting Range",
+   "region": "port_gellhorn",
+   "type": "venue",
+   "x": 33,
+   "y": 31,
+   "description": "Countryside ranch and shooting range near Port Gellhorn.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "wild_hog_airfield",
+   "name": "Wild Hog Airfield",
+   "region": "port_gellhorn",
+   "type": "transport",
+   "x": 20.5,
+   "y": 40.5,
+   "description": "Long-runway airfield on Wild Hog Point.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "wild_hog_radar",
+   "name": "Wild Hog Point Radar Base",
+   "region": "port_gellhorn",
+   "type": "landmark",
+   "x": 18.5,
+   "y": 39,
+   "description": "Radar station on the tip of Wild Hog Point.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "gellhorn_raceway",
+   "name": "Gellhorn Raceway",
+   "region": "port_gellhorn",
+   "type": "venue",
+   "x": 36.5,
+   "y": 48,
+   "description": "Race track just south of Gellhorn, west of the I-404 overpass.",
+   "confidence": "high",
+   "county": "Kelly"
+  },
+  {
+   "id": "tortoise_lake",
+   "name": "Tortoise Lake",
+   "region": "port_gellhorn",
+   "type": "nature",
+   "x": 31.5,
+   "y": 54,
+   "description": "Lake on the east side of Capri; a golden turkey statue stands at its north-west corner.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "grand_turkey_capri",
+   "name": "The Grand Turkey of Capri",
+   "region": "port_gellhorn",
+   "type": "landmark",
+   "x": 30.5,
+   "y": 53,
+   "description": "Large golden turkey on an octagonal plinth in the park at Tortoise Lake.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "capri_pier",
+   "name": "Capri Beach & Pier",
+   "region": "port_gellhorn",
+   "type": "beach",
+   "x": 26.5,
+   "y": 56,
+   "description": "Long beach with a fishing pier along Capri's south-west shore.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "halloween_house",
+   "name": "Halloween House",
+   "region": "port_gellhorn",
+   "type": "landmark",
+   "x": 29,
+   "y": 52.5,
+   "description": "Year-round Halloween-decorated house in Capri.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "belpoint_lighthouse",
+   "name": "Belpoint Lighthouse",
+   "region": "port_gellhorn",
+   "type": "landmark",
+   "x": 16,
+   "y": 61,
+   "description": "Lighthouse on the Belpoint barrier islands.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "draper_bay",
+   "name": "Draper Bay",
+   "region": "port_gellhorn",
+   "type": "nature",
+   "x": 24,
+   "y": 30.5,
+   "description": "Bay north of Port Gellhorn.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "ambrosia",
+   "name": "Ambrosia",
+   "region": "ambrosia",
+   "type": "town",
+   "x": 55,
+   "y": 35,
+   "description": "Sugar-refinery company town south-west of Lake Leonida, run by a biker gang.",
+   "confidence": "high",
+   "county": "Kelly/Leonard",
+   "official_grid": "E5-E6"
+  },
+  {
+   "id": "lake_leonida",
+   "name": "Lake Leonida",
+   "region": "ambrosia",
+   "type": "nature",
+   "x": 62,
+   "y": 32,
+   "description": "The big lake at the centre of the state (Lake Okeechobee analogue).",
+   "confidence": "high",
+   "official_grid": "E6"
+  },
+  {
+   "id": "frogswater",
+   "name": "Frogswater",
+   "region": "ambrosia",
+   "type": "town",
+   "x": 42,
+   "y": 35,
+   "description": "Rural farm town west of Ambrosia with a dairy-cow landmark and an abandoned dino mini-golf.",
+   "confidence": "high",
+   "county": "Kelly",
+   "official_grid": "E4"
+  },
+  {
+   "id": "emerald_springs",
+   "name": "Emerald Springs",
+   "region": "ambrosia",
+   "type": "town",
+   "x": 50,
+   "y": 41,
+   "description": "Faded springs-tourism town south of Ambrosia with a sky ride, citrus water tower and sinkholes.",
+   "confidence": "high",
+   "county": "Kelly",
+   "official_grid": "F5"
+  },
+  {
+   "id": "allied_crystal_refinery",
+   "name": "Allied Crystal Sugar Refinery",
+   "region": "ambrosia",
+   "type": "business",
+   "x": 57.5,
+   "y": 33,
+   "description": "The sugar mill and refinery that employs half of Ambrosia (Clewiston analogue).",
+   "confidence": "medium",
+   "county": "Kelly/Leonard"
+  },
+  {
+   "id": "thirsty_wolf",
+   "name": "Biker Hideout (The Thirsty Wolf)",
+   "region": "ambrosia",
+   "type": "business",
+   "x": 54,
+   "y": 36.5,
+   "description": "Biker gang bar and hideout in Ambrosia.",
+   "confidence": "medium",
+   "county": "Kelly/Leonard"
+  },
+  {
+   "id": "old_goliath",
+   "name": "Old Goliath",
+   "region": "ambrosia",
+   "type": "nature",
+   "x": 52,
+   "y": 33,
+   "description": "Ancient tree on Ambrosia's north-west edge behind Biff's Gun Supply; carve your initials.",
+   "confidence": "high",
+   "county": "Kelly"
+  },
+  {
+   "id": "ambrosia_raceway",
+   "name": "Ambrosia Raceway Park",
+   "region": "ambrosia",
+   "type": "venue",
+   "x": 54,
+   "y": 31.5,
+   "description": "Oval racetrack on the north edge of town by US-35; demolition derbies.",
+   "confidence": "high",
+   "county": "Kelly"
+  },
+  {
+   "id": "thrillbilly_mud_club",
+   "name": "Thrillbilly Mud Club",
+   "region": "ambrosia",
+   "type": "venue",
+   "x": 50.5,
+   "y": 32,
+   "description": "Dirt off-road park with mud tracks, drag strip, monster trucks and a giant tyre mascot.",
+   "confidence": "high",
+   "county": "Kelly"
+  },
+  {
+   "id": "howe_dairy_big_udder",
+   "name": "Howe Dairy Farm's Big Udder",
+   "region": "ambrosia",
+   "type": "landmark",
+   "x": 41.5,
+   "y": 33.5,
+   "description": "Giant cow-udder roadside landmark at a Frogswater dairy farm.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "dino_golf",
+   "name": "Dino Golf",
+   "region": "ambrosia",
+   "type": "venue",
+   "x": 43.5,
+   "y": 36.5,
+   "description": "Abandoned dinosaur-themed mini-golf and driving range, free to play.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "walker_farm",
+   "name": "Walker Farm",
+   "region": "ambrosia",
+   "type": "landmark",
+   "x": 40.5,
+   "y": 37.5,
+   "description": "Farm in Frogswater used as an illegal operation.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "spaceship_house",
+   "name": "Spaceship House",
+   "region": "ambrosia",
+   "type": "landmark",
+   "x": 56.5,
+   "y": 37.5,
+   "description": "Flying-saucer-shaped house in Ambrosia.",
+   "confidence": "medium",
+   "county": "Kelly/Leonard"
+  },
+  {
+   "id": "sky_ride",
+   "name": "Sky Ride",
+   "region": "ambrosia",
+   "type": "venue",
+   "x": 49.5,
+   "y": 42,
+   "description": "Old cable-car sky ride in Emerald Springs.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "tuckers_citrus_tower",
+   "name": "Tucker's Citrus Farms Water Tower",
+   "region": "ambrosia",
+   "type": "landmark",
+   "x": 51.5,
+   "y": 40,
+   "description": "Orange-shaped citrus water tower in Emerald Springs.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "selkie_hole",
+   "name": "Selkie Hole",
+   "region": "ambrosia",
+   "type": "nature",
+   "x": 48,
+   "y": 43.5,
+   "description": "Spring/sinkhole curiosity in Emerald Springs.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "millport",
+   "name": "Millport",
+   "region": "leonard_coast",
+   "type": "town",
+   "x": 72,
+   "y": 19,
+   "description": "Harbour town on the north-east coast with a port and Millport Basin.",
+   "confidence": "high",
+   "county": "Leonard",
+   "official_grid": "C6-C7"
+  },
+  {
+   "id": "waning_sands",
+   "name": "Waning Sands",
+   "region": "leonard_coast",
+   "type": "town",
+   "x": 75,
+   "y": 35.5,
+   "description": "Old-money enclave of walled pink estates and private islands (Palm Beach analogue), with a half-built mall.",
+   "confidence": "high",
+   "county": "Leonard",
+   "official_grid": "E7"
+  },
+  {
+   "id": "vinewood_beach",
+   "name": "Vinewood Beach",
+   "region": "leonard_coast",
+   "type": "beach",
+   "x": 85,
+   "y": 33,
+   "description": "Long barrier-island beach strip north of Vice Beach.",
+   "confidence": "high",
+   "county": "Leonard",
+   "official_grid": "E8"
+  },
+  {
+   "id": "belville",
+   "name": "Belville",
+   "region": "leonard_coast",
+   "type": "town",
+   "x": 67.5,
+   "y": 39,
+   "description": "Working-class suburb just north of Vice City with a topiary garden and a state bank.",
+   "confidence": "medium",
+   "county": "Leonard",
+   "official_grid": "F7"
+  },
+  {
+   "id": "little_hardin_island",
+   "name": "Little Hardin Island",
+   "region": "leonard_coast",
+   "type": "nature",
+   "x": 82,
+   "y": 24,
+   "description": "North-east island with the St. Lucia Lighthouse.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "richard_barebone_sp",
+   "name": "Richard Barebone State Park",
+   "region": "leonard_coast",
+   "type": "nature",
+   "x": 76,
+   "y": 27,
+   "description": "Coastal state park on the north-east lagoon.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "sharktooth_island",
+   "name": "Sharktooth Island & Presidential Bunker",
+   "region": "leonard_coast",
+   "type": "landmark",
+   "x": 80,
+   "y": 29,
+   "description": "Tooth-shaped sandy island in the lagoon north of Waning Sands hiding a presidential bunker; boat access only.",
+   "confidence": "high",
+   "county": "Leonard"
+  },
+  {
+   "id": "st_lucia_lighthouse",
+   "name": "St. Lucia Lighthouse",
+   "region": "leonard_coast",
+   "type": "landmark",
+   "x": 83,
+   "y": 22.5,
+   "description": "Lighthouse on Little Hardin Island.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "barbie_house",
+   "name": "Barbie House",
+   "region": "leonard_coast",
+   "type": "landmark",
+   "x": 79,
+   "y": 35,
+   "description": "All-pink walled beach estate with a pink basketball court, north of Flamingo Island.",
+   "confidence": "high",
+   "county": "Leonard"
+  },
+  {
+   "id": "flamingo_island",
+   "name": "Flamingo Island",
+   "region": "leonard_coast",
+   "type": "nature",
+   "x": 79,
+   "y": 37,
+   "description": "Private island in Waning Sands crossed by Flamingo Pkwy; a giant stone 'Neptune Rises' figure lies under its causeway.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "evergreen_mall",
+   "name": "Evergreen Mall of Waning Sands",
+   "region": "leonard_coast",
+   "type": "business",
+   "x": 74,
+   "y": 36.5,
+   "description": "Partly built mall with jewellers and an 'under development' wing.",
+   "confidence": "high",
+   "county": "Leonard"
+  },
+  {
+   "id": "waning_sands_motocross",
+   "name": "Waning Sands Motocross",
+   "region": "leonard_coast",
+   "type": "venue",
+   "x": 69,
+   "y": 32.5,
+   "description": "Motocross stunt track north of Waning Sands, east of Lake Leonida.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "mother_rushwood",
+   "name": "Mother Rushwood",
+   "region": "leonard_coast",
+   "type": "landmark",
+   "x": 72,
+   "y": 20.5,
+   "description": "Carved wooden statue on the roundabout at Millport port's south entrance.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "millport_port",
+   "name": "Port of Millport",
+   "region": "leonard_coast",
+   "type": "transport",
+   "x": 73.5,
+   "y": 18,
+   "description": "Freight harbour on Millport Basin.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "mount_hailes_cc",
+   "name": "Mount Hailes Country Club",
+   "region": "leonard_coast",
+   "type": "venue",
+   "x": 77,
+   "y": 31,
+   "description": "Private 18-hole golf club in Leonard County (exact position unconfirmed).",
+   "confidence": "low",
+   "county": "Leonard"
+  },
+  {
+   "id": "vice_city_casino",
+   "name": "Vice City Casino",
+   "region": "leonard_coast",
+   "type": "venue",
+   "x": 71,
+   "y": 39.5,
+   "description": "Closed-off casino with purple neon east of Belville, on the north side of an oval racetrack.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "belville_topiary",
+   "name": "Belville Topiary",
+   "region": "leonard_coast",
+   "type": "landmark",
+   "x": 66.8,
+   "y": 39.2,
+   "description": "Topiary garden curiosity in Belville.",
+   "confidence": "medium",
+   "county": "Leonard"
+  },
+  {
+   "id": "downtown",
+   "name": "Downtown",
+   "region": "vice_city",
+   "type": "district",
+   "x": 72.5,
+   "y": 51,
+   "description": "Glass-tower financial core with ultra-clubs, the arena and a bayfront pier.",
+   "confidence": "high",
+   "county": "Vice-Dale",
+   "official_grid": "G7"
+  },
+  {
+   "id": "little_cuba",
+   "name": "Little Cuba",
+   "region": "vice_city",
+   "type": "district",
+   "x": 68,
+   "y": 51,
+   "description": "Cuban-American neighbourhood immediately west of Downtown: panaderías, cigars and domino parks.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "la_perle",
+   "name": "La Perle",
+   "region": "vice_city",
+   "type": "district",
+   "x": 68,
+   "y": 44,
+   "description": "Haitian neighbourhood in north-west Vice City along Del Rio Blvd, with murals and trap houses.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "stockyard",
+   "name": "Stockyard",
+   "region": "vice_city",
+   "type": "district",
+   "x": 70,
+   "y": 42,
+   "description": "Mural-covered arts district (Wynwood analogue) with studios and car meets.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "decor_district",
+   "name": "Decor District",
+   "region": "vice_city",
+   "type": "district",
+   "x": 72.5,
+   "y": 42.5,
+   "description": "Upscale design and luxury-shopping district north of the core.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "bayside",
+   "name": "Bayside",
+   "region": "vice_city",
+   "type": "district",
+   "x": 75,
+   "y": 45.5,
+   "description": "Bayfront neighbourhood where the Rialto Causeway leaves the mainland.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "crosstown",
+   "name": "Crosstown",
+   "region": "vice_city",
+   "type": "district",
+   "x": 71,
+   "y": 47.5,
+   "description": "Gritty district between Downtown and La Perle under the elevated highways.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "rockridge",
+   "name": "Rockridge",
+   "region": "vice_city",
+   "type": "district",
+   "x": 64.5,
+   "y": 47,
+   "description": "Inner-west neighbourhood with the city hospital and the baseball stadium.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "balsero",
+   "name": "Balsero",
+   "region": "vice_city",
+   "type": "district",
+   "x": 62,
+   "y": 51,
+   "description": "District on Vice City's western edge beside the flea market.",
+   "confidence": "medium",
+   "county": "Vice-Dale",
+   "official_grid": "G6"
+  },
+  {
+   "id": "salton",
+   "name": "Salton",
+   "region": "vice_city",
+   "type": "district",
+   "x": 61,
+   "y": 57,
+   "description": "South-west district next to the airport.",
+   "confidence": "medium",
+   "county": "Vice-Dale",
+   "official_grid": "H6"
+  },
+  {
+   "id": "tequesta",
+   "name": "Tequesta",
+   "region": "vice_city",
+   "type": "district",
+   "x": 70.5,
+   "y": 56,
+   "description": "Dense high-rise district south of Downtown served by the metro line.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "tequesta_retreat",
+   "name": "Tequesta Retreat",
+   "region": "vice_city",
+   "type": "district",
+   "x": 67,
+   "y": 58.5,
+   "description": "Upscale tower-and-garden district south-west of Tequesta.",
+   "confidence": "low",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "peacock_bay",
+   "name": "Peacock Bay",
+   "region": "vice_city",
+   "type": "district",
+   "x": 71.5,
+   "y": 59,
+   "description": "Leafy bayside village in Tequesta with an open-air mall and the police HQ.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "southside",
+   "name": "Southside",
+   "region": "vice_city",
+   "type": "district",
+   "x": 64,
+   "y": 60,
+   "description": "Suburban south side: Gator Plaza mall, car dealerships and a medical center.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "bluegrass",
+   "name": "Bluegrass",
+   "region": "vice_city",
+   "type": "town",
+   "x": 64,
+   "y": 63.5,
+   "description": "Southern Vice-Dale area marked by a 1,330 ft radio mast (the tallest base jump).",
+   "confidence": "low",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "panos_plaza",
+   "name": "Panos Plaza",
+   "region": "vice_city",
+   "type": "district",
+   "x": 75.5,
+   "y": 50,
+   "description": "Bayfront entertainment plaza east of Downtown.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "vice_beach",
+   "name": "Vice Beach",
+   "region": "vice_city",
+   "type": "district",
+   "x": 86,
+   "y": 47,
+   "description": "Barrier island across the bay: beaches, hotels and nightlife linked by causeways.",
+   "confidence": "high",
+   "county": "Vice-Dale",
+   "official_grid": "G8"
+  },
+  {
+   "id": "ocean_beach",
+   "name": "Ocean Beach",
+   "region": "vice_city",
+   "type": "district",
+   "x": 86,
+   "y": 53,
+   "description": "Pastel art deco hotels, neon and white sand at the south end of Vice Beach.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "washington_beach",
+   "name": "Washington Beach",
+   "region": "vice_city",
+   "type": "district",
+   "x": 86.5,
+   "y": 49.5,
+   "description": "Beachfront district north of Ocean Beach.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "leaf_links",
+   "name": "Leaf Links",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 85,
+   "y": 44,
+   "description": "Exclusive private 9-hole golf course on Vice Beach.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "washington_island",
+   "name": "Washington Island",
+   "region": "vice_city",
+   "type": "nature",
+   "x": 84,
+   "y": 42.8,
+   "description": "Island at the north end of Vice Beach with a high base-jump tower.",
+   "confidence": "low",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "oldby_island",
+   "name": "Oldby Island",
+   "region": "vice_city",
+   "type": "nature",
+   "x": 82.8,
+   "y": 43.8,
+   "description": "Bay island near Vice Beach home to the Vice Museum of Art.",
+   "confidence": "low",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "rialto_islands",
+   "name": "Rialto Islands",
+   "region": "vice_city",
+   "type": "district",
+   "x": 79.5,
+   "y": 46.8,
+   "description": "Chain of residential islands (Catalan, Vespucci, Casanova) along the Rialto Causeway.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "vespucci_island",
+   "name": "Vespucci Island",
+   "region": "vice_city",
+   "type": "district",
+   "x": 80,
+   "y": 46.8,
+   "description": "Long north-south island on the Rialto Causeway with a gang-owned mansion on Neptune Circle.",
+   "confidence": "high",
+   "county": "Vice-Dale",
+   "official_grid": "G8"
+  },
+  {
+   "id": "starfish_island",
+   "name": "Starfish Island",
+   "region": "vice_city",
+   "type": "district",
+   "x": 81,
+   "y": 48.8,
+   "description": "Green island of celebrity mansions, paths and gardens north-east of Waxman Island.",
+   "confidence": "medium",
+   "county": "Vice-Dale",
+   "official_grid": "G8"
+  },
+  {
+   "id": "waxman_island",
+   "name": "Waxman Island",
+   "region": "vice_city",
+   "type": "district",
+   "x": 78.5,
+   "y": 50,
+   "description": "Small island under the Downtown causeway with the zoo, a ferry terminal and a Pay 'n' Spray.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "dalton_island",
+   "name": "Dalton Island",
+   "region": "vice_city",
+   "type": "district",
+   "x": 90,
+   "y": 59,
+   "description": "Gated island for the ultra-rich south of Ocean Beach, reached by ferry.",
+   "confidence": "high",
+   "county": "Vice-Dale",
+   "official_grid": "H9"
+  },
+  {
+   "id": "catalan_key",
+   "name": "Catalan Key",
+   "region": "vice_city",
+   "type": "district",
+   "x": 76,
+   "y": 63,
+   "description": "Island across Catalan Bay with the Oceanarium and a tennis stadium.",
+   "confidence": "high",
+   "county": "Vice-Dale",
+   "official_grid": "I7"
+  },
+  {
+   "id": "gloriana_key",
+   "name": "Gloriana Key",
+   "region": "vice_city",
+   "type": "district",
+   "x": 80.5,
+   "y": 64,
+   "description": "Key beside Catalan Key with the Aqua Stadium; street races.",
+   "confidence": "high",
+   "county": "Vice-Dale",
+   "official_grid": "I8"
+  },
+  {
+   "id": "port_vice_city",
+   "name": "Port Vice City",
+   "region": "vice_city",
+   "type": "transport",
+   "x": 81,
+   "y": 54.5,
+   "description": "Container and cruise port on its own island in Catalan Bay, south-east of Downtown.",
+   "confidence": "high",
+   "county": "Vice-Dale",
+   "official_grid": "H8"
+  },
+  {
+   "id": "vcia",
+   "name": "Vice City International Airport (VCIA)",
+   "region": "vice_city",
+   "type": "transport",
+   "x": 56.5,
+   "y": 57.5,
+   "description": "Main airport on the west side of the city.",
+   "confidence": "high",
+   "county": "Vice-Dale",
+   "official_grid": "H5-H6"
+  },
+  {
+   "id": "sahara_arena",
+   "name": "Sahara Arena",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 75.5,
+   "y": 49.5,
+   "description": "Bayfront arena in Panos Plaza.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "dock_ring",
+   "name": "Dock Ring",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 76.3,
+   "y": 51.5,
+   "description": "Lit Ferris wheel at the north tip of the Downtown pier, south-east of Sahara Arena.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "nine1nine",
+   "name": "NINE1NINE",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 74,
+   "y": 50.3,
+   "description": "Luxury nightclub / strip-club hybrid just south of the big overpass.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "the_vault",
+   "name": "The Vault",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 73.3,
+   "y": 50.3,
+   "description": "Underground electronic club hosting all-night raves.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "jack_of_hearts",
+   "name": "Jack of Hearts",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 73,
+   "y": 47.5,
+   "description": "Hip-hop strip club in Crosstown with a recording studio.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "wildland_zoo",
+   "name": "Wildland Zoo",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 78.7,
+   "y": 49.6,
+   "description": "Free zoo on Waxman Island with tigers, chimps, crocodiles and a private beach bar.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "vc_oceanarium",
+   "name": "Vice City Oceanarium",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 76.5,
+   "y": 62.5,
+   "description": "Marine park with orca, dolphins, sea lions and manatees on Catalan Key.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "courtland_park",
+   "name": "Courtland Park Stadium",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 75.5,
+   "y": 64,
+   "description": "Round tennis stadium on Catalan Key.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "aqua_stadium",
+   "name": "Aqua Stadium",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 81,
+   "y": 64.8,
+   "description": "Waterfront stadium on Gloriana Key.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "fleeca_field",
+   "name": "Fleeca Field",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 64.5,
+   "y": 49,
+   "description": "Baseball stadium beside Balsero/Rockridge, one grid column west of Sahara Arena.",
+   "confidence": "medium",
+   "county": "Vice-Dale",
+   "official_grid": "G6"
+  },
+  {
+   "id": "vice_city_hospital",
+   "name": "Vice City Hospital",
+   "region": "vice_city",
+   "type": "business",
+   "x": 65,
+   "y": 45,
+   "description": "City hospital north of the elevated expressway in Rockridge.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "tisha_wocka",
+   "name": "Tisha-Wocka Flea Market",
+   "region": "vice_city",
+   "type": "business",
+   "x": 61,
+   "y": 53,
+   "description": "Sprawling flea market next to Balsero.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "gator_plaza",
+   "name": "Gator Plaza",
+   "region": "vice_city",
+   "type": "business",
+   "x": 64.5,
+   "y": 60.5,
+   "description": "Suburban mall in Southside with an Ammu-Nation, sports bar and arcades.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "bounty_plaza",
+   "name": "Bounty Plaza Mall",
+   "region": "vice_city",
+   "type": "business",
+   "x": 71,
+   "y": 60,
+   "description": "Open-air mall with a fountain in Peacock Bay.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "peacock_bay_metro",
+   "name": "Peacock Bay Metro Station",
+   "region": "vice_city",
+   "type": "transport",
+   "x": 71.5,
+   "y": 58.5,
+   "description": "Elevated metro station on the City Mule Line beside the police HQ.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "vcpd_peacock_bay",
+   "name": "Vice City Police Dept (Peacock Bay)",
+   "region": "vice_city",
+   "type": "business",
+   "x": 72,
+   "y": 58.3,
+   "description": "Police headquarters next to the Peacock Bay metro station.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "brooks_healthcare",
+   "name": "Brooks Healthcare Medical Center",
+   "region": "vice_city",
+   "type": "business",
+   "x": 63,
+   "y": 61,
+   "description": "Green-glass medical center in Southside.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "y_hotel",
+   "name": "Y Hotel",
+   "region": "vice_city",
+   "type": "business",
+   "x": 86.5,
+   "y": 52,
+   "description": "Five-star beachfront hotel in Ocean Beach.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "ocean_view_hotel",
+   "name": "Ocean View Hotel",
+   "region": "vice_city",
+   "type": "business",
+   "x": 86.7,
+   "y": 54,
+   "description": "Art deco hotel on the Ocean Beach strip.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "ocean_beach_south_park",
+   "name": "Ocean Beach South Pointe Park",
+   "region": "vice_city",
+   "type": "beach",
+   "x": 85,
+   "y": 56.3,
+   "description": "Park at Ocean Beach's south tip by the port cranes, with a giant fishing-float sculpture.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "vice_museum_of_art",
+   "name": "Vice Museum of Art",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 83,
+   "y": 44.3,
+   "description": "Art museum with a stacked-emoji sculpture plaza.",
+   "confidence": "low",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "blanco_memorial",
+   "name": "Blanco Memorial (Salton Memorial Island)",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 76.8,
+   "y": 48,
+   "description": "White obelisk with bronze soldiers on a small island just south of the Rialto Causeway.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "catalan_blvd_garden",
+   "name": "Catalan Blvd Garden",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 76,
+   "y": 45,
+   "description": "Waterfront park plaza in Bayside with a tall blue hand sculpture.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "gimme_all_your_oil",
+   "name": "Gimme All Your Oil",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 72.5,
+   "y": 41.8,
+   "description": "Giant red pistol sculpture on a striped plaza in the Decor District.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "pixel_fountain",
+   "name": "Pixel Fountain",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 70,
+   "y": 55.5,
+   "description": "Huge hand of teal pixel blocks at a Tequesta junction.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "colossus",
+   "name": "Colossus",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 71,
+   "y": 59.5,
+   "description": "Faceted bronze block sculpture on a Peacock Bay roundabout.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "leonida_snow",
+   "name": "Leonida Snow",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 74,
+   "y": 54,
+   "description": "Steel-tube sculpture in the south-west bayfront park by the CLARISSA tower.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "downtown_periscope",
+   "name": "Downtown Periscope",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 72.5,
+   "y": 52.5,
+   "description": "Periscope-like Downtown landmark (WAiNK).",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "iaa_friends_of_freedom",
+   "name": "IAA's Friends of Freedom",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 71.5,
+   "y": 51.5,
+   "description": "Downtown monument (WAiNK landmark).",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "vespucci_mansion",
+   "name": "Vespucci Mansion",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 80.1,
+   "y": 46.5,
+   "description": "Gang-owned waterfront mansion on Vespucci Island.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "casa_guardia",
+   "name": "Casa Guardia",
+   "region": "vice_city",
+   "type": "business",
+   "x": 67.5,
+   "y": 51.5,
+   "description": "Little Cuba gang front.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "zenons_pawn",
+   "name": "Zenon's Pawn Shop",
+   "region": "vice_city",
+   "type": "business",
+   "x": 68.5,
+   "y": 44.5,
+   "description": "La Perle pawn shop.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "la_perle_docks",
+   "name": "La Perle Docks",
+   "region": "vice_city",
+   "type": "transport",
+   "x": 67,
+   "y": 43,
+   "description": "Working river docks in La Perle.",
+   "confidence": "low",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "sound4sound",
+   "name": "Sound4Sound Studio",
+   "region": "vice_city",
+   "type": "business",
+   "x": 70.5,
+   "y": 41.5,
+   "description": "Recording studio in Stockyard (gang front).",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "griffin_range",
+   "name": "Griffin Shooting Range",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 62.5,
+   "y": 50,
+   "description": "Shooting range in Balsero.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "rialto_causeway",
+   "name": "Rialto Causeway",
+   "region": "vice_city",
+   "type": "transport",
+   "x": 81,
+   "y": 47.2,
+   "description": "Causeway linking Bayside to Vice Beach across the Rialto Islands.",
+   "confidence": "high",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "dalton_ferry",
+   "name": "Waxman-Dalton Ferry",
+   "region": "vice_city",
+   "type": "transport",
+   "x": 83.5,
+   "y": 55,
+   "description": "$50 ferry between the Waxman Island and Dalton Island terminals.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "merlins_palace",
+   "name": "Merlin's Palace",
+   "region": "vice_city",
+   "type": "venue",
+   "x": 62,
+   "y": 53.5,
+   "description": "Closed casino reported in South Balsero (single source).",
+   "confidence": "low",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "bluegrass_mast",
+   "name": "Bluegrass Radio Mast",
+   "region": "vice_city",
+   "type": "landmark",
+   "x": 63.5,
+   "y": 64.5,
+   "description": "1,330 ft antenna mast; the tallest and southernmost base jump.",
+   "confidence": "medium",
+   "county": "Vice-Dale"
+  },
+  {
+   "id": "grassrivers_wetlands",
+   "name": "Grassrivers",
+   "region": "grassrivers",
+   "type": "nature",
+   "x": 49,
+   "y": 63,
+   "description": "Everglades-style sawgrass and mangrove wetlands; airboat country.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "I5"
+  },
+  {
+   "id": "buckskin_swamp",
+   "name": "Buckskin Swamp",
+   "region": "grassrivers",
+   "type": "nature",
+   "x": 48,
+   "y": 50,
+   "description": "Wetland in South Kelly County just west of Vice City with a totem pole and Camp Moonflower.",
+   "confidence": "high",
+   "county": "Kelly",
+   "official_grid": "G5"
+  },
+  {
+   "id": "big_pine",
+   "name": "Big Pine",
+   "region": "grassrivers",
+   "type": "town",
+   "x": 40,
+   "y": 64,
+   "description": "Pine-scrub settlement north of Watson Bay.",
+   "confidence": "medium",
+   "county": "Mariana",
+   "official_grid": "I4"
+  },
+  {
+   "id": "watson_bay",
+   "name": "Watson Bay",
+   "region": "grassrivers",
+   "type": "town",
+   "x": 39,
+   "y": 74.5,
+   "description": "Waterfront village of causeway-linked islets with a marina, RV park, motels and fish shacks.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "J4"
+  },
+  {
+   "id": "pelican_valley",
+   "name": "Pelican Valley",
+   "region": "grassrivers",
+   "type": "nature",
+   "x": 50,
+   "y": 72.5,
+   "description": "Swamp of channels south-west of Hamlet with fishing shacks, motels and a walled research outpost.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "J5"
+  },
+  {
+   "id": "hamlet",
+   "name": "Hamlet",
+   "region": "grassrivers",
+   "type": "town",
+   "x": 59,
+   "y": 67.5,
+   "description": "Small swampy town on Route 35 south of Vice City: prison, BMX track, speedway and the road to the Keys.",
+   "confidence": "high",
+   "county": "Mariana/Vice-Dale"
+  },
+  {
+   "id": "breakwater_quarry",
+   "name": "Breakwater Quarry",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 52.5,
+   "y": 55,
+   "description": "Huge flooded limestone quarry at the swamp edge west of the city; site of the giant Vice City sign.",
+   "confidence": "medium",
+   "county": "Mariana/Vice-Dale"
+  },
+  {
+   "id": "vice_city_sign",
+   "name": "Vice City Sign",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 53.2,
+   "y": 54,
+   "description": "Giant 'Vice City' sign landmark at Breakwater Quarry.",
+   "confidence": "medium",
+   "county": "Mariana/Vice-Dale"
+  },
+  {
+   "id": "hamlet_correctional",
+   "name": "Hamlet Correctional Institution",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 58,
+   "y": 66.5,
+   "description": "State prison with watchtower beside the highway into Hamlet; where Lucia starts the story.",
+   "confidence": "high",
+   "county": "Mariana/Vice-Dale"
+  },
+  {
+   "id": "boone_speedway",
+   "name": "Boone Speedway",
+   "region": "grassrivers",
+   "type": "venue",
+   "x": 62,
+   "y": 68,
+   "description": "Motor speedway at Hamlet (Homestead analogue).",
+   "confidence": "medium",
+   "county": "Mariana/Vice-Dale"
+  },
+  {
+   "id": "pelican_valley_tower",
+   "name": "Pelican Valley Observation Tower",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 55.5,
+   "y": 70.5,
+   "description": "Swamp observation tower at the Hamlet edge of Pelican Valley.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "pelican_valley_outpost",
+   "name": "Pelican Valley Outpost",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 47.5,
+   "y": 75.5,
+   "description": "Deserted walled research station on a swamp island (giant crab); boat only.",
+   "confidence": "high",
+   "county": "Mariana"
+  },
+  {
+   "id": "cottonmouth_lake",
+   "name": "Cottonmouth Lake",
+   "region": "grassrivers",
+   "type": "nature",
+   "x": 50,
+   "y": 77.5,
+   "description": "Lake south of Pelican Valley.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "gullet_marsh",
+   "name": "Gullet Marsh",
+   "region": "grassrivers",
+   "type": "nature",
+   "x": 53.5,
+   "y": 70.5,
+   "description": "Marshland north-east of the Pelican Valley channels.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "manatee_motel",
+   "name": "Manatee Motel",
+   "region": "grassrivers",
+   "type": "business",
+   "x": 51.5,
+   "y": 71.5,
+   "description": "Swamp-side motel in Pelican Valley.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "sunrise_rv_park",
+   "name": "Sunrise RV Park",
+   "region": "grassrivers",
+   "type": "business",
+   "x": 52.5,
+   "y": 73,
+   "description": "RV park in Pelican Valley.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "royal_bay_marina",
+   "name": "Royal Bay Marina",
+   "region": "grassrivers",
+   "type": "transport",
+   "x": 38.5,
+   "y": 76.5,
+   "description": "Marina on the Watson Bay waterfront.",
+   "confidence": "high",
+   "county": "Mariana"
+  },
+  {
+   "id": "paradise_rv_park",
+   "name": "Paradise RV Park",
+   "region": "grassrivers",
+   "type": "business",
+   "x": 41.5,
+   "y": 74.5,
+   "description": "RV park east of Watson Bay town.",
+   "confidence": "high",
+   "county": "Mariana"
+  },
+  {
+   "id": "mill_station_radar",
+   "name": "Mill Station Radar Base",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 36.5,
+   "y": 72,
+   "description": "Old radar base near Watson Bay.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "noflusher_homestead",
+   "name": "NoFlusher Homestead",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 37,
+   "y": 70.5,
+   "description": "Off-grid homestead curiosity near Watson Bay.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "grassrivers_visitor_center",
+   "name": "Grassrivers Visitor Center",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 57,
+   "y": 71.5,
+   "description": "Park visitor center with a bronze gator-and-rooster statue in its roundabout.",
+   "confidence": "low",
+   "county": "Mariana"
+  },
+  {
+   "id": "camp_moonflower",
+   "name": "Camp Moonflower",
+   "region": "grassrivers",
+   "type": "landmark",
+   "x": 46.5,
+   "y": 49,
+   "description": "Abandoned camp in Buckskin Swamp.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "kowaachobee_hotel",
+   "name": "Kowaachobee Hotel & Casino",
+   "region": "grassrivers",
+   "type": "venue",
+   "x": 48,
+   "y": 54.5,
+   "description": "Closed hotel-casino just south of Buckskin Swamp.",
+   "confidence": "medium",
+   "county": "Kelly"
+  },
+  {
+   "id": "king_gator_golf",
+   "name": "King Gator Adventure Golf",
+   "region": "grassrivers",
+   "type": "venue",
+   "x": 51,
+   "y": 54,
+   "description": "Gator-themed mini golf east of the Kowaachobee, south of the Buckskin Swamp highway.",
+   "confidence": "high",
+   "county": "Kelly"
+  },
+  {
+   "id": "key_lento",
+   "name": "Key Lento",
+   "region": "leonida_keys",
+   "type": "town",
+   "x": 61,
+   "y": 80,
+   "description": "Main town of the Keys on a long key along SR-1A: dive shops, marinas and Jason's home turf.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "K6"
+  },
+  {
+   "id": "shoeless_keys",
+   "name": "Shoeless Keys",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 61.5,
+   "y": 72.5,
+   "description": "Mangrove keys south of Hamlet by Gambit Bay.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "J6"
+  },
+  {
+   "id": "corsair_key",
+   "name": "Corsair Key",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 69,
+   "y": 74,
+   "description": "Key east of the Shoeless Keys with a leaping-marlin sculpture offshore.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "J7"
+  },
+  {
+   "id": "gambit_bay",
+   "name": "Gambit Bay",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 63.5,
+   "y": 75.5,
+   "description": "Bay behind Jason's house, north of Key Lento.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "maroon_key",
+   "name": "Maroon Key",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 54,
+   "y": 83.5,
+   "description": "Small key south-west of Key Lento with a piano on a desert island.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "abismo_key",
+   "name": "Abismo Key",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 48,
+   "y": 84.5,
+   "description": "Key south-west of Key Lento, home of 'Thicc Herbie'.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "permit_keys",
+   "name": "Permit Keys",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 40,
+   "y": 88,
+   "description": "Party keys east of Southwind with a derelict spy vessel offshore.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "L4"
+  },
+  {
+   "id": "goose_key",
+   "name": "Goose Key",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 27.5,
+   "y": 89.5,
+   "description": "Final island at the south-west end of the chain, home of the air station.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "L3"
+  },
+  {
+   "id": "southwind",
+   "name": "Southwind",
+   "region": "leonida_keys",
+   "type": "town",
+   "x": 31,
+   "y": 88,
+   "description": "End-of-the-road Keys town (Key West analogue) just east of the air station.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "L3"
+  },
+  {
+   "id": "riquezas_keys",
+   "name": "Riquezas Keys",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 17,
+   "y": 82,
+   "description": "Westernmost keys, topped by a radome.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "K2"
+  },
+  {
+   "id": "bobcat_key",
+   "name": "Bobcat Key",
+   "region": "leonida_keys",
+   "type": "nature",
+   "x": 26.5,
+   "y": 66,
+   "description": "Gulf-side key west of Watson Bay with an experimental home.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "I3"
+  },
+  {
+   "id": "mile_zero_air_station",
+   "name": "Mile Zero Air Station",
+   "region": "leonida_keys",
+   "type": "transport",
+   "x": 27,
+   "y": 90,
+   "description": "Military airfield on Goose Key with fighter jets and a radar dome.",
+   "confidence": "high",
+   "county": "Mariana",
+   "official_grid": "L3"
+  },
+  {
+   "id": "rusty_anchor",
+   "name": "The Rusty Anchor",
+   "region": "leonida_keys",
+   "type": "business",
+   "x": 63.5,
+   "y": 77.5,
+   "description": "Seafront dive bar on Key Lento beside the bridge from the north-west.",
+   "confidence": "high",
+   "county": "Mariana"
+  },
+  {
+   "id": "badger_rd_tower",
+   "name": "Badger R&D Tower",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 62,
+   "y": 79,
+   "description": "Tech-company tower (and Easter-egg office) on Key Lento.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "plunge_masters",
+   "name": "Plunge Masters Deep Sea Chalet",
+   "region": "leonida_keys",
+   "type": "business",
+   "x": 63.5,
+   "y": 82,
+   "description": "Underwater lodge off Key Lento.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "wonder_whale",
+   "name": "The Wonder Whale",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 61.5,
+   "y": 80.5,
+   "description": "Striped leaping-whale statue outside the Wonder Whale store.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "christmas_house",
+   "name": "Christmas House",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 60,
+   "y": 81.5,
+   "description": "Year-round Christmas-decorated house on Key Lento.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "wreck_ocio",
+   "name": "Nuestra Señora del Ocio wreck",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 67,
+   "y": 80,
+   "description": "Shipwreck dive site east of the middle of Key Lento (doubloons).",
+   "confidence": "high",
+   "county": "Mariana"
+  },
+  {
+   "id": "wreck_noche",
+   "name": "Nuestra Señora de la Noche wreck",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 57,
+   "y": 87,
+   "description": "Shipwreck dive site south of Key Lento's south-west tip.",
+   "confidence": "high",
+   "county": "Mariana"
+  },
+  {
+   "id": "wreck_etica_laxa",
+   "name": "Nuestra Señora de la Ética Laxa wreck",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 51,
+   "y": 91,
+   "description": "Shipwreck dive site further south-west toward the Leonida Straits.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "riquezas_radome",
+   "name": "Riquezas Keys Radome",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 16.5,
+   "y": 81.5,
+   "description": "Radar dome on the Riquezas Keys.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "bobcat_experimental_home",
+   "name": "Bobcat Key Experimental Home",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 26.5,
+   "y": 66.4,
+   "description": "Futuristic experimental house on Bobcat Key.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "desert_island_piano",
+   "name": "Desert Island Piano",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 54.5,
+   "y": 84,
+   "description": "A piano alone on a sandbar at Maroon Key.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "thicc_herbie",
+   "name": "Thicc Herbie",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 48,
+   "y": 85,
+   "description": "Oversized roadside figure on Abismo Key.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "triangler",
+   "name": "TriAngler Sculpture",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 69.5,
+   "y": 75,
+   "description": "Metal marlin leaping from shallow water off South Corsair Key.",
+   "confidence": "high",
+   "county": "Mariana"
+  },
+  {
+   "id": "beach_party_site",
+   "name": "Beach Party Site",
+   "region": "leonida_keys",
+   "type": "beach",
+   "x": 39.5,
+   "y": 87.5,
+   "description": "Party beach on the Permit Keys.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "derelict_spy_vessel",
+   "name": "Derelict Spy Vessel",
+   "region": "leonida_keys",
+   "type": "landmark",
+   "x": 41.5,
+   "y": 89.5,
+   "description": "Abandoned spy ship off the Permit Keys.",
+   "confidence": "medium",
+   "county": "Mariana"
+  },
+  {
+   "id": "sunbelt_hwy",
+   "name": "Sunbelt Highway bridges",
+   "region": "leonida_keys",
+   "type": "transport",
+   "x": 44,
+   "y": 86.5,
+   "description": "Overseas highway and bridges running south-west across the Keys to Mile Zero.",
+   "confidence": "medium",
+   "county": "Mariana"
+  }
+ ],
+ "coastline_notes": "Coordinates are normalized to Rockstar's official printable 'Great State of Leonida' map (2805x3840 px portrait, released 19 Nov 2026), x 0-100 west->east, y 0-100 north->south. The poster is portrait (width/height ~0.73), so for a faithful SVG use viewBox='0 0 73 100' and multiply x by 0.73, or just accept a slightly stretched square. The official map carries a grid: columns 1-9 (west->east) and rows A-M (north->south); each cell is ~11.1 x 7.7 units here (~1 mile square in-game at the poster's 2 in = 1 mile scale; whole map ~9.6 x 13.2 mi). Grid-sourced places are tagged official_grid; those anchor the layout and the rest are interpolated from relative descriptions. SHAPE: Leonida is a Florida-like landmass that fills the middle of the sheet rather than a panhandle: water on all sides. North coast (rows A-B, y~6-12) faces bays (Okchiloha, Partridge, San Malo) and offshore islands (Featherstone B4, Zephyr, Hyde, Saint Attaway, Frampton). West coast is the Gulf of Leonida: from Grayson (~x36,y18) it runs south-west to Draper Bay/Draper Island (x~22,y27), Port Gellhorn (x~24,y35) with the Wild Hog Point peninsula jutting west (x~16,y39), Borrachero Sound, then south along x~24-25 past Capri (y~54) with the Belpoint barrier islands (x~15-19, y55-62) and Capri Sound, Tola Bay, Bobcat Key (x~26,y66). South coast curves east from Watson Bay (x~38,y78) through the Pelican Valley swamp (x~50,y79) to Hamlet/Shoeless Keys (x~62,y70); below it lie Leonida Bay and the Leonida Straits, and the Leonida Keys arc south-west from Corsair Key (x~69,y74) via Key Lento (x~61,y80) to Goose Key/Southwind (x~28,y89) and the Riquezas Keys (x~17,y82). East coast (Atlantic): from Millport (x~73,y16) the shore bulges out past Little Hardin Island and the Richard Barebone lagoon (x~84,y24) to a barrier strip (Vinewood Beach x~85,y28-40, continuing as Vice Beach x~84-88,y40-57). Behind the barrier islands the mainland shore runs at x~77-80 from y~42 to 56 (Biscayne-style bay with the Rialto Islands, Starfish, Waxman, Port Vice City), then trends south-west past Peacock Bay (x~72,y60) and Bluegrass (x~66,y66) to Hamlet. Catalan Key, Gloriana Key and Dalton Island sit offshore south-east of Downtown (x~74-92, y~58-66). Lake Leonida is a large inland lake at ~x58-67, y28-35; Lake Tallaloko ~x58-63, y17-21. Suggested overall mainland outline: [[30,22],[36,14],[44,8],[52,6],[60,9],[68,11],[74,14],[80,18],[84,22],[87,30],[88,38],[86,42],[80,42],[77,46],[77,52],[75,56],[72,60],[70,63],[66,66],[62,70],[58,72],[54,76],[50,79],[44,78],[38,78],[32,74],[28,68],[30,62],[26,62],[25,56],[24,48],[16,39],[23,34],[24,28]]. Region polygons share edges and tile this outline; each region also has an 'islands' array of small polygons for offshore land. Leonard County (north-east) is not one of Rockstar's six marketing regions but is a county on the official map, so it is included as its own region.",
+ "sources": [
+  "https://allthings.how/gta-6-map-leonida-official/",
+  "https://allthings.how/gta-6/map/",
+  "https://allthings.how/gta-6/",
+  "https://allthings.how/gta-6-waink-locations/",
+  "https://allthings.how/gta-6-where-is-port-gellhorn/",
+  "https://allthings.how/gta-6-where-is-watson-bay/",
+  "https://allthings.how/gta-6-where-is-vespucci-island/",
+  "https://allthings.how/gta-6-where-is-la-perle/",
+  "https://allthings.how/gta-6-where-is-capri/",
+  "https://allthings.how/gta-6-where-is-belpoint/",
+  "https://allthings.how/gta-6-where-is-gambit-bay/",
+  "https://allthings.how/gta-6-waxman-island/",
+  "https://allthings.how/gta-6-barbie-house/",
+  "https://allthings.how/gta-6-giant-crab-pelican-valley-outpost/",
+  "https://allthings.how/gta-6-malls/",
+  "https://allthings.how/gta-6-golf-course-locations-mini-golf/",
+  "https://allthings.how/gta-6-prison-location/",
+  "https://allthings.how/gta-6-zoo/",
+  "https://allthings.how/gta-6-vice-city-oceanarium/",
+  "https://allthings.how/gta-6-vice-city-casino/",
+  "https://allthings.how/gta-6-vice-city-metro-train-stations/",
+  "https://allthings.how/gta-6-club-locations/",
+  "https://allthings.how/gta-6-strip-club-locations/",
+  "https://allthings.how/gta-6-hospital-locations/",
+  "https://allthings.how/gta-6-military-base-location/",
+  "https://allthings.how/gta-6-presidential-bunker/",
+  "https://allthings.how/gta-6-gellhorn-raceway-location/",
+  "https://allthings.how/gta-6-base-jump-locations/",
+  "https://allthings.how/gta-6-ferris-wheel-locations/",
+  "https://allthings.how/gta-6-old-goliath-tree/",
+  "https://allthings.how/gta-6-thrillbilly-mud-club/",
+  "https://allthings.how/gta-6-demolition-derby/",
+  "https://allthings.how/gta-6-shipwreck-dive-sites-locations/",
+  "https://allthings.how/gta-6-activities-list/",
+  "https://allthings.how/gta-6-exploration-list/",
+  "https://allthings.how/gta-6-y-hotel-guide/",
+  "https://gta6central.fr/en/map",
+  "https://gta6base.net/map/",
+  "https://gta6base.net/places/",
+  "https://gta6playertools.com/locations/printable-map",
+  "https://gta6sec.com/map/islands.html",
+  "https://gta6briefing.com/map/port-vice-city",
+  "https://esportway.com/gta-6-map/",
+  "https://sixthcitymap.com/location/waning-sands",
+  "https://thegameswiki.com/gta6/wiki/pelican-valley",
+  "https://thegameswiki.com/gta6/wiki/allied-crystal-sugar-refinery",
+  "https://www.playnews.gg/guides/casinos-fermes-gta-6-ou-trouver-le-vice-city-casino-le-melin-s-palace-et-le-kowaachobee-hotel",
+  "https://www.casinos.com/us/news/we-found-gta-6-s-hidden-casino-how-to-get-there",
+  "https://gta.wiki/w/Breakwater_Quarry",
+  "https://rarethief.com/how-to-drain-kalaga-reservoir-in-gta-vi/"
+ ]
+}
