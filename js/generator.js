@@ -93,6 +93,10 @@ export function createGenerator(data) {
     });
   }
 
+  function nearestLocation(p) {
+    return data.locations.reduce((best, l) => (dist(l, p) < dist(best, p) ? l : best), data.locations[0]);
+  }
+
   function chooseWaypoint(state, region, pool) {
     const recent = recentWaypoints(state);
     const locs = data.locations.filter((l) => l.region === region.id);
@@ -101,30 +105,89 @@ export function createGenerator(data) {
       let w = 1;
       if (state.settings.preferUnvisited && !state.visited[l.id]) w *= 4;
       if (recent.has(l.id)) w *= 0.05;
-      const anchored = pool.filter((t) => t.locationId === l.id).length;
-      w *= 1 + anchored * 1.5;
+      // Places with plenty to do close by make better trips.
+      let close = 0;
+      for (const t of pool) {
+        if (spots(t, state).some((p) => Math.abs(p.x - l.x) <= NEAR && Math.abs(p.y - l.y) <= NEAR && dist(p, l) <= NEAR)) close++;
+        if (close >= 12) break;
+      }
+      w *= 0.2 + Math.min(close, 12) / 3;
       if (l.type === 'landmark' || l.type === 'venue') w *= 1.2;
       return w;
     });
   }
 
+  // ---------- where an objective actually is ----------
+  // A run is a trip: everything in it should be within reach of the waypoint. An objective's spot is
+  // its nearest unfound map marker when it's linked to some (a vehicle, a set of collectibles, a
+  // stunt jump anywhere on the island), otherwise the place it's tied to.
+  const KM = 1000 / (data.meta.world.metersPerUnit || 225);
+  const NEAR = 1.5 * KM;   // nearby: strongly preferred
+  const REACH = 3 * KM;    // the edge of the trip
+  const WIDE = 5 * KM;     // only when the area has run dry
+  let markers = [];
+  const MARKER_RANGE = NEAR;
+  let markerById = new Map();
+  let markerLinks = new Map();
+  let linkedMarkers = new Map(); // taskId -> { mode, list: [marker] }
+  function relink() {
+    linkedMarkers = new Map();
+    for (const [tid, l] of markerLinks) {
+      const list = l.ids.map((id) => markerById.get(id)).filter(Boolean);
+      if (list.length) linkedMarkers.set(tid, { mode: l.mode, list });
+    }
+  }
+  function setMarkers(list) { markers = list.filter((m) => m.track); markerById = new Map(list.map((m) => [m.id, m])); relink(); }
+  // Markers that belong to an objective already in the run shouldn't be offered again as "nearby".
+  function setMarkerLinks(l) { markerLinks = l; relink(); }
+  const linkedIds = (taskIds) => new Set(taskIds.flatMap((id) => markerLinks.get(id)?.ids || []));
+
+  // Candidate spots for a task: unfound linked markers (any, for view-only links), else its place.
+  // Spots only change when something gets found, so they're cached for the length of one public call.
+  let spotCache = null;
+  const cached = (fn) => (...args) => { spotCache = new Map(); try { return fn(...args); } finally { spotCache = null; } };
+  function spots(t, state) {
+    const hit = spotCache?.get(t.id);
+    if (hit) return hit;
+    const out = rawSpots(t, state);
+    spotCache?.set(t.id, out);
+    return out;
+  }
+  function rawSpots(t, state) {
+    const l = linkedMarkers.get(t.id);
+    if (l) {
+      if (l.mode === 'v' || !state.found) return l.list;
+      const open = l.list.filter((m) => !state.found[m.id]);
+      return open.length ? open : l.list;
+    }
+    const loc = t.locationId && locById[t.locationId];
+    return loc ? [loc] : [];
+  }
+  function nearestSpot(t, state, p) {
+    let best = null, bd = Infinity;
+    for (const s of spots(t, state)) { const d = dist(s, p); if (d < bd) { bd = d; best = s; } }
+    return best ? { spot: best, d: bd } : null;
+  }
+  // "Loose" objectives have no spot on the map (a trophy, a region-wide mission); one per run at most.
+  const isLoose = (t, state) => !spots(t, state).length;
+
   function scoreTask(t, ctx) {
-    const { state, region, waypoint, recent, celleBoost } = ctx;
+    const { state, region, waypoint, recent, celleBoost, reach } = ctx;
     let w = 1;
-    const regs = taskRegions(t);
-    if (t.locationId && locById[t.locationId]) {
-      const anchor = locById[t.locationId];
-      const d = dist(anchor, waypoint);
-      if (anchor.region !== region.id && d > 12) return 0; // too far to be part of this trip
-      w *= 3 / (1 + d / 6); // close to the waypoint wins
-      if (d > 25) w *= 0.3;
-    } else if (regs.includes(region.id)) {
-      w *= 1.2;
-    } else if (regs.includes('*')) {
-      if (ctx.anywhereUsed) return 0; // at most one "anywhere" objective per run
-      w *= 0.25;
+    const near = nearestSpot(t, state, waypoint);
+    if (near) {
+      if (near.d > reach) return 0; // not part of this trip
+      // Steep falloff: a few hundred metres beats a couple of kilometres by a wide margin.
+      w *= 4 / (1 + (near.d / NEAR) ** 2);
+      // Close but over the border into another area: possible, just less likely.
+      const regs = taskRegions(t);
+      if (!regs.includes('*') && !regs.includes(region.id)) w *= 0.1;
     } else {
-      return 0; // other region, not anchored nearby
+      if (ctx.looseUsed) return 0;
+      const regs = taskRegions(t);
+      if (regs.includes(region.id)) w *= 0.35;
+      else if (regs.includes('*')) w *= 0.15;
+      else return 0;
     }
     if (state.done[t.id]) w *= 0.15; // repeatables already tried once
     if (recent.has(t.id)) w *= 0.25;
@@ -136,7 +199,8 @@ export function createGenerator(data) {
   function pickTasks(state, region, waypoint, count, exclude = new Set(), kindsUsed = new Map()) {
     const pool = eligibleTasks(state).filter((t) => !exclude.has(t.id));
     const ctx = {
-      anywhereUsed: [...exclude].some((id) => { const t = taskById[id]; return t && !t.locationId && taskRegions(t).includes('*'); }),
+      looseUsed: [...exclude].some((id) => taskById[id] && isLoose(taskById[id], state)),
+      reach: REACH,
       state, region, waypoint,
       recent: recentlyOffered(state),
       celleBoost: state.settings.boostCellerica,
@@ -153,6 +217,8 @@ export function createGenerator(data) {
         if (!byKind.has(c.kind)) byKind.set(c.kind, []);
         byKind.get(c.kind).push([c, w]);
       }
+      // Nothing left within reach: look a little further rather than come up short.
+      if (!byKind.size && ctx.reach < WIDE) { ctx.reach = WIDE; i--; continue; }
       const kinds = [...byKind.keys()];
       const kind = weightedPick(kinds, (k) => {
         const best = Math.max(...byKind.get(k).map(([, w]) => w));
@@ -163,7 +229,7 @@ export function createGenerator(data) {
       const entry = weightedPick(byKind.get(kind), ([, w]) => w);
       const t = entry[0];
       picked.push(t);
-      if (taskRegions(t).includes('*') && !t.locationId) ctx.anywhereUsed = true;
+      if (isLoose(t, state)) ctx.looseUsed = true;
       if (t.questline) usedQ.add(t.questline);
       kindsUsed.set(t.kind, (kindsUsed.get(t.kind) || 0) + 1);
     }
@@ -191,14 +257,6 @@ export function createGenerator(data) {
     };
   }
 
-  // ---------- nearby map markers (collectibles and activities) ----------
-  let markers = [];
-  const MARKER_RANGE = 1500 / (data.meta.world.metersPerUnit || 225); // ~1.5 km in app units
-  function setMarkers(list) { markers = list.filter((m) => m.track); }
-  // Markers that belong to an objective already in the run shouldn't be offered again as "nearby".
-  let markerLinks = new Map();
-  function setMarkerLinks(l) { markerLinks = l; }
-  const linkedIds = (taskIds) => new Set(taskIds.flatMap((id) => markerLinks.get(id)?.ids || []));
   function markerItem(m) {
     return { key: `m:${m.id}`, type: 'marker', markerId: m.id, checked: false };
   }
@@ -228,7 +286,13 @@ export function createGenerator(data) {
     const pool = eligibleTasks(state);
     const forcedTask = opts.taskId && taskById[opts.taskId];
     if (forcedTask?.locationId && !opts.waypointId) opts = { ...opts, waypointId: forcedTask.locationId };
-    if (forcedTask && !forcedTask.locationId && !opts.regionId) opts = { ...opts, regionId: taskRegions(forcedTask).find((r) => r !== '*') };
+    if (forcedTask && !forcedTask.locationId && !opts.regionId && !opts.waypointId) {
+      const from = locById[state.run?.waypointId];
+      const all = spots(forcedTask, state);
+      const s = from ? nearestSpot(forcedTask, state, from)?.spot : all[rand(all.length)];
+      if (s) opts = { ...opts, waypointId: nearestLocation(s).id };
+      else opts = { ...opts, regionId: taskRegions(forcedTask).find((r) => r !== '*') };
+    }
     const forcedLoc = opts.waypointId && locById[opts.waypointId];
     const region = forcedLoc ? regionById[forcedLoc.region]
       : (opts.regionId && regionById[opts.regionId]) || chooseRegion(state, pool);
@@ -297,5 +361,5 @@ export function createGenerator(data) {
     return { ...run, items };
   }
 
-  return { generate, reroll, addObjective, eligibleTasks, nextInQuestline, setMarkers, setMarkerLinks };
+  return { generate: cached(generate), reroll: cached(reroll), addObjective: cached(addObjective), eligibleTasks, nextInQuestline, setMarkers, setMarkerLinks };
 }

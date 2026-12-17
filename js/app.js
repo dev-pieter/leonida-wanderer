@@ -127,13 +127,23 @@ function linkProgress(tid) {
   const l = links.get(tid);
   return { found: l.ids.filter((id) => state.found[id]).length, total: l.ids.length };
 }
-// Where to draw a run's objective on the map: the linked marker nearest the waypoint, for single things.
+// Where to draw a run's objective on the map: the linked marker nearest the waypoint. For a set
+// (all the collectibles in a region) that's the nearest one still to find, which is the one the run
+// was built around.
+const TRIP_KM = 3;
+const kmToUnits = (km) => (km * 1000) / (DATA.meta.world.metersPerUnit || 225);
+const byDistanceFrom = (p) => (a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y);
+const kmBetween = (a, b) => (Math.hypot(a.x - b.x, a.y - b.y) * DATA.meta.world.metersPerUnit) / 1000;
+const awayText = (km) => (km < 0.1 ? 'Right at the waypoint' : `${km.toFixed(1)} km from the waypoint`);
 function taskAnchor(tid) {
   const l = links.get(tid);
-  if (!l || l.mode !== 's') return null;
-  const wp = locById[state.run?.waypointId];
+  if (!l) return null;
   const list = l.ids.map((id) => markerById.get(id));
-  return wp ? list.sort((a, b) => Math.hypot(a.x - wp.x, a.y - wp.y) - Math.hypot(b.x - wp.x, b.y - wp.y))[0] : list[0];
+  const wp = locById[state.run?.waypointId];
+  if (l.mode === 's') return wp ? list.sort(byDistanceFrom(wp))[0] : list[0];
+  if (!wp || !state.run.items.some((it) => it.taskId === tid)) return null;
+  const open = l.mode === 'v' ? list : list.filter((m) => !state.found[m.id]);
+  return (open.length ? open : list).sort(byDistanceFrom(wp))[0];
 }
 
 function linkBadge(tid) {
@@ -159,8 +169,15 @@ function showTaskOnMap(tid) {
   }
   openSheet({ type: 'task', taskId: tid, noPan: true });
   map.highlight(l.ids, state.found);
-  const open = list.filter((m) => !state.found[m.id]);
-  requestAnimationFrame(() => { layoutInsets(); map.fitPoints((open.length ? open : list).map((m) => [m.x, m.y])); });
+  let pts = list.filter((m) => !state.found[m.id]);
+  if (!pts.length) pts = list;
+  // From a run, frame the ones on this trip rather than the whole island.
+  const wp = locById[state.run?.waypointId];
+  if (wp && state.run.items.some((it) => it.taskId === tid)) {
+    const near = pts.filter((m) => Math.hypot(m.x - wp.x, m.y - wp.y) <= kmToUnits(TRIP_KM));
+    if (near.length) pts = near;
+  }
+  requestAnimationFrame(() => { layoutInsets(); map.fitPoints(pts.map((m) => [m.x, m.y])); });
 }
 
 function setFound(id, v) {
@@ -297,14 +314,14 @@ function objectiveHTML(item) {
     if (!m) return '';
     const c = CATS[m.cat];
     const wp = locById[state.run?.waypointId];
-    const km = wp ? (Math.hypot(m.x - wp.x, m.y - wp.y) * DATA.meta.world.metersPerUnit / 1000) : 0;
+    const km = wp ? kmBetween(m, wp) : 0;
     return `
       <li class="obj ${item.checked ? 'checked' : ''}" style="--kc:${c.color}">
         <input type="checkbox" class="check" data-item="${item.key}" ${item.checked ? 'checked' : ''} aria-label="${c.track === 'found' ? 'Found' : 'Done'}: ${esc(markerTitle(m))}">
         <div>
           <div class="obj-kind">${esc(m.type || c.label)}, nearby</div>
           <div class="obj-title">${c.track === 'found' ? 'Find' : 'Do'}: ${esc(markerTitle(m))}</div>
-          <div class="obj-sub">${esc(m.area || '')}${m.area ? '. ' : ''}${km < 0.1 ? 'Right at the waypoint' : `${km.toFixed(1)} km from the waypoint`}</div>
+          <div class="obj-sub">${esc(m.area || '')}${m.area ? '. ' : ''}${awayText(km)}</div>
         </div>
         <div class="obj-actions">
           <button class="icon-btn" data-marker="${esc(m.id)}" aria-label="Show on map" title="Show on map">${ICON.pin}</button>
@@ -315,6 +332,12 @@ function objectiveHTML(item) {
   }
   const t = taskById[item.taskId];
   if (!t) return '';
+  // How far this objective's spot (its marker, or nearest unfound one of a set) is from the waypoint.
+  const wp = locById[state.run?.waypointId];
+  const spot = taskAnchor(t.id) || locById[t.locationId];
+  const many = links.get(t.id) && links.get(t.id).mode !== 's' && links.get(t.id).ids.length > 1;
+  const km = wp && spot ? kmBetween(spot, wp) : null;
+  const away = km == null ? '' : `. ${many ? (km < 0.1 ? 'One right at the waypoint' : `Nearest ${km.toFixed(1)} km from the waypoint`) : awayText(km)}`;
   const more = [t.detail, t.howTo && `How to start: ${t.howTo}`, t.tips && `Tip: ${t.tips}`, t.reward && `Reward: ${t.reward}`].filter(Boolean);
   return `
     <li class="obj ${item.checked ? 'checked' : ''}" style="${kc(t.kind)}">
@@ -322,7 +345,7 @@ function objectiveHTML(item) {
       <div>
         <div class="obj-kind">${KINDS[t.kind] || t.kind}${t.questline ? `, ${esc(t.questline)}` : ''}</div>
         <div class="obj-title">${esc(t.title)}</div>
-        <div class="obj-sub">${esc(taskWhere(t))}${t.character && t.character !== 'any' ? `. ${t.character === 'jason' ? 'Jason' : 'Lucia'} only` : ''}${linkBadge(t.id)}</div>
+        <div class="obj-sub">${esc(taskWhere(t))}${away}${t.character && t.character !== 'any' ? `. ${t.character === 'jason' ? 'Jason' : 'Lucia'} only` : ''}${linkBadge(t.id)}</div>
       </div>
       <div class="obj-actions">
         ${links.has(t.id) || t.locationId ? `<button class="icon-btn" data-task-map="${t.id}" aria-label="Show on map" title="Show on map">${ICON.pin}</button>` : ''}
