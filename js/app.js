@@ -72,6 +72,7 @@ fetch('assets/data/markers.json')
       markerById.set(id, { id, cat, x, y, name, type, desc, area, ultimate, track: CATS[cat].track });
     }
     map.loadMarkers(json.rows);
+    loadLinks(json);
     map.setFound(state.found);
     map.setHideFound(state.settings.hideFound);
     gen.setMarkers([...markerById.values()]);
@@ -80,8 +81,92 @@ fetch('assets/data/markers.json')
   .catch(() => toast('Map markers could not be loaded'));
 const markerTitle = (m) => m.name || m.type || CATS[m.cat]?.label || 'Marker';
 
+// ---------- objective <-> marker links ----------
+// mode 's': one thing (maybe reported more than once): done when any is found; ticking marks them all.
+// mode 'a': a set: done when all are found; ticking marks them all. mode 'v': where to look, no syncing.
+const links = new Map();          // taskId -> { mode, ids }
+const tasksByMarker = new Map();  // markerId -> [taskId] (every mode)
+function loadLinks(json) {
+  for (const [tid, [mode, idxs]] of Object.entries(json.links || {})) {
+    if (!taskById[tid]) continue;
+    const ids = idxs.map((i) => json.rows[i]?.[0]).filter((id) => markerById.has(id));
+    if (!ids.length) continue;
+    links.set(tid, { mode, ids });
+    for (const id of ids) { if (!tasksByMarker.has(id)) tasksByMarker.set(id, []); tasksByMarker.get(id).push(tid); }
+  }
+  gen.setMarkerLinks(links);
+  map.setTaskAnchor(taskAnchor);
+  // Bring older progress into line: a ticked objective marks its markers, then objectives follow markers.
+  for (const [tid, l] of links) {
+    if (l.mode !== 'v' && state.done[tid] && !linkedDone(tid)) for (const id of l.ids) state.found[id] ||= state.done[tid];
+  }
+  for (const tid of links.keys()) syncTaskFromMarkers(tid);
+  syncRunChecks();
+  map.setFound(state.found);
+  persist();
+}
+const syncs = (tid) => { const l = links.get(tid); return l && l.mode !== 'v' ? l : null; };
+function linkedDone(tid) {
+  const l = links.get(tid);
+  const n = l.ids.filter((id) => state.found[id]).length;
+  return l.mode === 's' ? n > 0 : n === l.ids.length;
+}
+function syncTaskFromMarkers(tid) {
+  if (!syncs(tid)) return;
+  if (linkedDone(tid)) state.done[tid] ||= Date.now(); else delete state.done[tid];
+}
+// Run checkboxes mirror the saved state, so a tick anywhere shows everywhere.
+function syncRunChecks() {
+  for (const it of state.run?.items || []) {
+    if (it.type === 'task') it.checked = !!state.done[it.taskId];
+    else if (it.type === 'marker') it.checked = !!state.found[it.markerId];
+    else if (it.type === 'travel') it.checked = !!state.visited[it.locationId];
+  }
+}
+function linkProgress(tid) {
+  const l = links.get(tid);
+  return { found: l.ids.filter((id) => state.found[id]).length, total: l.ids.length };
+}
+// Where to draw a run's objective on the map: the linked marker nearest the waypoint, for single things.
+function taskAnchor(tid) {
+  const l = links.get(tid);
+  if (!l || l.mode !== 's') return null;
+  const wp = locById[state.run?.waypointId];
+  const list = l.ids.map((id) => markerById.get(id));
+  return wp ? list.sort((a, b) => Math.hypot(a.x - wp.x, a.y - wp.y) - Math.hypot(b.x - wp.x, b.y - wp.y))[0] : list[0];
+}
+
+function linkBadge(tid) {
+  const l = links.get(tid);
+  if (!l || l.mode !== 'a') return '';
+  const { found, total } = linkProgress(tid);
+  return ` <span class="link-badge">${found}/${total} on the map</span>`;
+}
+
+// "Show on map" for an objective: its own marker(s) if it has any, else its place.
+function showTaskOnMap(tid) {
+  const t = taskById[tid];
+  const l = links.get(tid);
+  if (!l) { const loc = locById[t?.locationId]; if (loc) showOnMap(loc); return; }
+  const list = l.ids.map((id) => markerById.get(id));
+  // Highlight rings show the objective's markers whatever the layer settings, so no layers get switched on.
+  drawer.collapse();
+  if (l.mode === 's') {
+    const m = taskAnchor(tid) || list[0];
+    openSheet({ type: 'marker', marker: m, noPan: true, fromTask: tid });
+    map.highlight(l.ids, state.found);
+    return requestAnimationFrame(() => { layoutInsets(); map.focusPoint(m.x, m.y); });
+  }
+  openSheet({ type: 'task', taskId: tid, noPan: true });
+  map.highlight(l.ids, state.found);
+  const open = list.filter((m) => !state.found[m.id]);
+  requestAnimationFrame(() => { layoutInsets(); map.fitPoints((open.length ? open : list).map((m) => [m.x, m.y])); });
+}
+
 function setFound(id, v) {
   if (v) state.found[id] = Date.now(); else delete state.found[id];
+  for (const tid of tasksByMarker.get(id) || []) syncTaskFromMarkers(tid);
+  syncRunChecks();
   map.setFound(state.found);
 }
 
@@ -107,6 +192,17 @@ function taskInRegion(t, rid) {
 
 function setTaskDone(id, done) {
   if (done) state.done[id] = Date.now(); else delete state.done[id];
+  const l = syncs(id);
+  if (l) {
+    const touched = new Set();
+    for (const mid of l.ids) {
+      if (done) state.found[mid] ||= Date.now(); else delete state.found[mid];
+      for (const tid of tasksByMarker.get(mid) || []) if (tid !== id) touched.add(tid);
+    }
+    for (const tid of touched) syncTaskFromMarkers(tid);
+    map.setFound(state.found);
+  }
+  syncRunChecks();
   persist();
 }
 function setVisited(id, v) {
@@ -226,10 +322,10 @@ function objectiveHTML(item) {
       <div>
         <div class="obj-kind">${KINDS[t.kind] || t.kind}${t.questline ? `, ${esc(t.questline)}` : ''}</div>
         <div class="obj-title">${esc(t.title)}</div>
-        <div class="obj-sub">${esc(taskWhere(t))}${t.character && t.character !== 'any' ? `. ${t.character === 'jason' ? 'Jason' : 'Lucia'} only` : ''}</div>
+        <div class="obj-sub">${esc(taskWhere(t))}${t.character && t.character !== 'any' ? `. ${t.character === 'jason' ? 'Jason' : 'Lucia'} only` : ''}${linkBadge(t.id)}</div>
       </div>
       <div class="obj-actions">
-        ${t.locationId ? `<button class="icon-btn" data-focus="${t.locationId}" aria-label="Show on map" title="Show on map">${ICON.pin}</button>` : ''}
+        ${links.has(t.id) || t.locationId ? `<button class="icon-btn" data-task-map="${t.id}" aria-label="Show on map" title="Show on map">${ICON.pin}</button>` : ''}
         <button class="icon-btn" data-reroll="${item.key}" aria-label="Swap for another objective" title="Swap for another objective">${ICON.reroll}</button>
       </div>
       ${more.length ? `<details class="obj-more"><summary>Details</summary>${more.map((m) => `<p>${esc(m)}</p>`).join('')}${t.confidence === 'low' ? '<p class="confidence-low">Unconfirmed by guides; may differ in-game.</p>' : ''}</details>` : ''}
@@ -343,6 +439,7 @@ function onItemToggle(key, checked) {
   if (item.type === 'travel') setVisited(item.locationId, checked);
   if (item.type === 'task') setTaskDone(item.taskId, checked);
   if (item.type === 'marker') setFound(item.markerId, checked);
+  syncRunChecks();
   persist();
   renderAll();
   if (checked && run.items.every((i) => i.checked)) toast('Run complete. Nice.');
@@ -389,7 +486,7 @@ function checklistItemHTML(it) {
       <input type="checkbox" class="check" style="${kc(t.kind)}" id="c-t-${t.id}" data-task="${t.id}" ${done ? 'checked' : ''}>
       <label for="c-t-${t.id}"><div>
         <div class="ctitle">${t.order != null && t.questline ? `${t.order}. ` : ''}${esc(t.title)}</div>
-        <div class="cmeta"><span class="tag" style="${kc(t.kind)}">${KINDS[t.kind]}</span> in ${esc(taskWhere(t))}${t.locationId ? `. <button class="clink" data-focus="${t.locationId}">Show on map</button>` : ''}</div>
+        <div class="cmeta"><span class="tag" style="${kc(t.kind)}">${KINDS[t.kind]}</span> in ${esc(taskWhere(t))}${links.has(t.id) || t.locationId ? `. <button class="clink" data-task-map="${t.id}">Show on map</button>` : ''}${linkBadge(t.id)}</div>
         ${t.detail ? `<div class="cdetail">${esc(t.detail)}</div>` : ''}
       </div></label>
     </li>`;
@@ -510,7 +607,16 @@ function renderSettings() {
 }
 
 // ---------- sheet (map selection) ----------
+let sheetSel = null;
+function refreshSheet() {
+  if (!sheetSel || $('#sheet').hidden) return;
+  openSheet({ ...sheetSel, noPan: true, refresh: true });
+  const tid = sheetSel.type === 'task' ? sheetSel.taskId : sheetSel.fromTask;
+  if (tid && links.has(tid)) map.highlight(links.get(tid).ids, state.found);
+}
 function openSheet(sel) {
+  sheetSel = sel;
+  if (!sel.refresh && sel.type !== 'task' && !sel.fromTask && !sel.keepHighlight) map.highlight([]);
   const body = $('#sheetBody');
   $('#sheet').dataset.type = sel.type;
   if (sel.type === 'layers') {
@@ -542,6 +648,29 @@ function openSheet(sel) {
         </div>`;
       }).join('') : '<p>Loading markers…</p>'}
       <p class="fineprint-inline">Busy layers show up as you zoom in. Marker data: ${credit || 'loading'}, CC BY 4.0.</p>`;
+  } else if (sel.type === 'task') {
+    const t = taskById[sel.taskId], l = links.get(sel.taskId);
+    const { found, total } = linkProgress(sel.taskId);
+    const wp = locById[state.run?.waypointId];
+    const ref = wp || locById[t.locationId];
+    const list = l.ids.map((id) => markerById.get(id))
+      .sort((a, b) => (!!state.found[a.id] - !!state.found[b.id]) || (ref ? Math.hypot(a.x - ref.x, a.y - ref.y) - Math.hypot(b.x - ref.x, b.y - ref.y) : 0));
+    const shown = list.slice(0, 12);
+    body.innerHTML = `
+      <span class="run-region" style="--rc:var(--k-${t.kind})">${esc(KINDS[t.kind])}</span>
+      <h3 id="sheetTitle">${esc(t.title)}</h3>
+      ${t.detail ? `<p>${esc(t.detail)}</p>` : ''}
+      ${l.mode === 'v'
+        ? `<p class="fineprint-inline">Highlighted on the map: ${total} place${total === 1 ? '' : 's'} where you can find it.</p>`
+        : `<div class="set-progress"><b>${found}</b> of ${total} ticked off on the map<div class="bar"><i style="width:${pct(found, total)}%"></i></div></div>
+      <label class="toggle"><span>Done</span><small>Ticks off all ${total} on the map. Ticking them off one by one also completes it.</small><input type="checkbox" data-task="${t.id}" ${state.done[t.id] ? 'checked' : ''}></label>`}
+      <ul class="clist marker-list">${shown.map((m) => `
+        <li class="mrow ${state.found[m.id] ? 'done' : ''}" style="--pc:${CATS[m.cat].color}">
+          ${CATS[m.cat].track && l.mode !== 'v' ? `<input type="checkbox" class="check" style="--kc:${CATS[m.cat].color}" data-found="${esc(m.id)}" ${state.found[m.id] ? 'checked' : ''} aria-label="${CATS[m.cat].track === 'found' ? 'Found' : 'Done'}: ${esc(markerTitle(m))}">` : `<span class="poi-icon">${glyphSVG(m.cat)}</span>`}
+          <button class="mrow-main" data-marker="${esc(m.id)}"><span class="ctitle">${esc(markerTitle(m))}</span>
+          ${m.desc || m.area ? `<span class="cmeta">${esc(m.desc ? m.desc.slice(0, 80) + (m.desc.length > 80 ? '…' : '') : m.area)}</span>` : ''}</button>
+        </li>`).join('')}</ul>
+      ${list.length > shown.length ? `<p class="fineprint-inline">And ${list.length - shown.length} more, highlighted on the map.</p>` : ''}`;
   } else if (sel.type === 'marker') {
     const m = sel.marker, c = CATS[m.cat];
     const near = nearestPlace(m.x, m.y);
@@ -550,8 +679,10 @@ function openSheet(sel) {
     body.innerHTML = `
       <span class="run-region" style="--rc:${c.color}">${esc(m.type || c.label)}</span>
       <h3 id="sheetTitle">${esc(markerTitle(m))}</h3>
+      ${sel.fromTask && links.get(sel.fromTask)?.mode !== 's' ? `<button class="clink back-link" data-task-map="${sel.fromTask}">Back to ${esc(taskById[sel.fromTask].title)}</button>` : ''}
       ${m.desc ? `<p>${esc(m.desc)}</p>` : ''}
       ${m.area || m.ultimate ? `<p class="fineprint-inline">${esc(m.area)}${m.area && m.ultimate ? '. ' : ''}${m.ultimate ? 'Ultimate Edition only.' : ''}</p>` : ''}
+      ${partOfHTML(m)}
       ${c.track ? `<label class="toggle"><span>${c.track === 'found' ? 'Found it' : 'Done'}</span><small>${c.track === 'found' ? 'Tick it off so runs and the map skip it.' : 'Tick it off once you have done it.'}</small><input type="checkbox" data-found="${esc(m.id)}" ${isFound ? 'checked' : ''}></label>` : ''}
       ${near ? `<div class="btn-row"><button class="btn btn-go btn-sheet" data-waypoint="${near.id}">Explore around here</button></div>
       <p class="fineprint-inline">Starts a run from ${esc(near.name)}${km > 0.15 ? `, ${km.toFixed(1)} km away` : ''}.</p>` : ''}`;
@@ -582,18 +713,32 @@ function openSheet(sel) {
   }
   const wasHidden = $('#sheet').hidden;
   $('#sheet').hidden = false;
-  $('.sheet-card').scrollTop = 0;
+  if (!sel.refresh) $('.sheet-card').scrollTop = 0;
   $('.sheet-card').style.transform = '';
   if (wasHidden) $('.sheet-card').classList.add('rising');
   drawer.collapse();
   requestAnimationFrame(() => {
     layoutInsets();
+    if (sel.refresh) return;
     const at = sel.type === 'location' ? sel.location : sel.type === 'marker' ? sel.marker : null;
     if (at && !sel.noPan) map.ensureVisible(at.x, at.y);
   });
 }
+function partOfHTML(m) {
+  const tids = tasksByMarker.get(m.id) || [];
+  if (!tids.length) return '';
+  return `<div class="part-of"><span class="part-of-label">Objective${tids.length > 1 ? 's' : ''}</span>${tids.slice(0, 4).map((tid) => {
+    const t = taskById[tid], l = links.get(tid);
+    const prog = l.mode === 'a' ? (() => { const { found, total } = linkProgress(tid); return ` <small>${found}/${total}</small>`; })() : '';
+    return `<button class="part-of-item ${state.done[tid] ? 'done' : ''}" ${l.mode === 'a' || l.mode === 'v' ? `data-task-map="${tid}"` : 'disabled'} style="--kc:var(--k-${t.kind})">
+      <span>${esc(t.title)}</span>${prog}${state.done[tid] ? ' <small>Done</small>' : ''}</button>`;
+  }).join('')}</div>`;
+}
+
 function closeSheet() {
   if ($('#sheet').hidden) return;
+  map.highlight([]);
+  sheetSel = null;
   $('#sheet').hidden = true;
   requestAnimationFrame(layoutInsets);
 }
@@ -664,11 +809,13 @@ document.addEventListener('click', (e) => {
   if (b.id === 'addObjBtn') { state.run = gen.addObjective(state, state.run); persist(); return renderAll(); }
   if (b.dataset.reroll) { state.run = gen.reroll(state, state.run, b.dataset.reroll); persist(); return renderAll(); }
   if (b.dataset.focus) { const l = locById[b.dataset.focus]; if (l) showOnMap(l); return; }
+  if (b.dataset.taskMap) return showTaskOnMap(b.dataset.taskMap);
   if (b.dataset.marker) {
     const m = markerById.get(b.dataset.marker);
     if (!m) return;
     drawer.collapse();
-    openSheet({ type: 'marker', marker: m, noPan: true });
+    const fromTask = sheetSel?.type === 'task' ? sheetSel.taskId : null;
+    openSheet({ type: 'marker', marker: m, noPan: true, fromTask });
     return requestAnimationFrame(() => { layoutInsets(); map.focusPoint(m.x, m.y); });
   }
   if (b.dataset.layerAll) {
@@ -708,17 +855,15 @@ document.addEventListener('change', (e) => {
   if (t.dataset.item) return onItemToggle(t.dataset.item, t.checked);
   if (t.dataset.task) {
     setTaskDone(t.dataset.task, t.checked);
-    const it = state.run?.items.find((i) => i.taskId === t.dataset.task);
-    if (it) it.checked = t.checked;
     persist(); renderProgress(); renderPeek(); map.renderState(state, state.run);
     t.closest('.citem')?.classList.toggle('done', t.checked);
     if (ui.tab !== 'checklist') renderPanel();
+    refreshSheet();
     return;
   }
   if (t.dataset.loc) {
     setVisited(t.dataset.loc, t.checked);
-    const it = state.run?.items.find((i) => i.type === 'travel' && i.locationId === t.dataset.loc);
-    if (it) it.checked = t.checked;
+    syncRunChecks();
     persist(); renderProgress(); renderPeek(); map.renderState(state, state.run);
     t.closest('.citem')?.classList.toggle('done', t.checked);
     if (ui.tab === 'explore') renderExplore();
@@ -731,10 +876,9 @@ document.addEventListener('change', (e) => {
   }
   if (t.dataset.found) {
     setFound(t.dataset.found, t.checked);
-    const it = state.run?.items.find((i) => i.markerId === t.dataset.found);
-    if (it) it.checked = t.checked;
-    persist(); renderPeek(); map.renderState(state, state.run);
-    if (ui.tab === 'explore' || ui.tab === 'log') renderPanel();
+    persist(); renderProgress(); renderPeek(); map.renderState(state, state.run);
+    renderPanel();
+    refreshSheet();
     return;
   }
   if (t.dataset.layerCat) {

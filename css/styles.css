@@ -766,7 +766,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
   .sheet {
     left: 0; right: 0; bottom: var(--tabs-h);
     width: auto;
-    max-height: calc(100dvh - var(--tabs-h) - 90px);
+    max-height: min(60dvh, calc(100dvh - var(--tabs-h) - 90px)); /* keep the map visible above it */
   }
   .sheet-card {
     border-radius: 22px 22px 0 0;
@@ -801,3 +801,54 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- objectives linked to map markers ---------- */
+.link-badge { font: 600 12.5px var(--cond); color: var(--teal); white-space: nowrap; }
+.set-progress { font: 600 15px var(--cond); color: var(--sand-dim); margin: 0 0 14px; display: grid; gap: 6px; }
+.set-progress b { font: 400 26px/1 var(--display); color: var(--sand); }
+.marker-list { margin-top: 6px; }
+.mrow {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+.mrow .poi-icon { position: static; width: 24px; height: 24px; color: var(--pc); }
+.mrow .poi-icon svg { width: 14px; height: 14px; }
+.mrow-main { display: grid; gap: 1px; text-align: left; border: 0; background: none; padding: 2px 0; min-height: 36px; }
+.mrow-main:hover .ctitle { color: var(--teal); }
+.mrow.done .ctitle { color: var(--sand-dim); text-decoration: line-through; }
+.part-of { display: grid; gap: 6px; margin: 4px 0 14px; }
+.part-of-label { font: 600 13px var(--cond); color: var(--muted); }
+.part-of-item {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  text-align: left; padding: 8px 10px; border-radius: 12px;
+  border: 1px solid var(--line); border-left: 3px solid var(--kc);
+  background: rgba(255, 230, 199, 0.04);
+  font: 600 14.5px var(--body); color: var(--sand);
+}
+.part-of-item small { font: 600 12.5px var(--cond); color: var(--teal); }
+.part-of-item:disabled { cursor: default; opacity: 1; }
+.part-of-item.done span { text-decoration: line-through; color: var(--sand-dim); }
+.back-link { display: block; margin: -2px 0 10px; font-size: 14px; }
+.hl { width: 0 !important; height: 0 !important; }
+.hl .poi-icon { left: -12px; top: -12px; width: 24px; height: 24px; }
+.hl .poi-icon svg { width: 15px; height: 15px; }
+.hl-ring {
+  position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%;
+  border: 2.5px solid var(--pc);
+  box-shadow: 0 0 14px var(--pc);
+  animation: hl-pulse 1.8s ease-in-out infinite;
+}
+.hl.found .poi-icon { opacity: 0.55; }
+.hl.found .hl-ring { border-style: dashed; box-shadow: none; animation: none; opacity: 0.7; }
+@keyframes hl-pulse { 50% { transform: scale(1.15); opacity: 0.6; } }
+.map[data-zoom="far"] .hl .poi-icon { width: 10px; height: 10px; left: -5px; top: -5px; border: 0; background: var(--pc); border-radius: 50%; }
+.map[data-zoom="far"] .hl .poi-icon svg { display: none; }
+.map[data-zoom="far"] .hl-ring { left: -11px; top: -11px; width: 22px; height: 22px; border-width: 2px; }
+
+.hl-label {
+  position: absolute; left: 22px; top: -10px; white-space: nowrap;
+  font: 600 14px var(--cond); color: var(--sand);
+  padding: 1px 7px; border-radius: 7px; background: rgba(30, 16, 51, 0.88); border: 1px solid var(--pc, var(--line-strong));
+  pointer-events: none;
+}
+.hl-ring { border-width: 3px; }

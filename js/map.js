@@ -132,6 +132,8 @@ export function createMap(container, data, { onSelect, onMapTap } = {}) {
 
   // ---------- waypoint, route, objective anchors ----------
   const runLayer = L.layerGroup().addTo(map);
+  const highlightLayer = L.layerGroup().addTo(map);
+  let taskAnchor = null; // taskId -> marker { id } | null, supplied by the app once links load
   let waypointMarker = null;
 
   function arc(a, b) {
@@ -181,6 +183,18 @@ export function createMap(container, data, { onSelect, onMapTap } = {}) {
         continue;
       }
       const t = it.taskId && data.tasks.find((x) => x.id === it.taskId);
+      // Objectives tied to one map marker (a vehicle, an event) are drawn as that marker.
+      const a = t && taskAnchor?.(t.id);
+      if (a) {
+        const r = rowsById.get(a.id);
+        if (r) {
+          L.marker(r.ll, {
+            icon: L.divIcon({ className: `anchor anchor-marker ${it.checked ? 'checked' : ''}`, html: `<span class="poi-icon" style="--pc:${CATS[r.cat].color}">${glyphSVG(r.cat)}</span>`, iconSize: null }),
+            title: t.title, keyboard: false, zIndexOffset: 800,
+          }).on('click', () => onSelect?.({ type: 'marker', marker: r })).addTo(runLayer);
+          continue;
+        }
+      }
       const l = t?.locationId && data.locations.find((x) => x.id === t.locationId);
       if (!l || l.id === to.id) continue;
       L.marker(ll(l.x, l.y), {
@@ -246,6 +260,8 @@ export function createMap(container, data, { onSelect, onMapTap } = {}) {
       const pts = [ll(to.x, to.y)];
       for (const it of run.items) {
         if (it.type === 'marker') { const r = rowsById.get(it.markerId); if (r) pts.push(r.ll); continue; }
+        const a = it.taskId && taskAnchor?.(it.taskId);
+        if (a && rowsById.get(a.id)) { pts.push(rowsById.get(a.id).ll); continue; }
         const t = it.taskId && data.tasks.find((x) => x.id === it.taskId);
         const l = t?.locationId && data.locations.find((x) => x.id === t.locationId);
         if (l) pts.push(ll(l.x, l.y));
@@ -269,6 +285,24 @@ export function createMap(container, data, { onSelect, onMapTap } = {}) {
     zoomOut() { map.zoomOut(0.75); },
     reset() { map.flyToBounds(world, { ...pad(), duration: 0.6 }); },
     setInsets(next) { Object.assign(insets, next); },
+    setTaskAnchor(fn) { taskAnchor = fn; },
+    // Rings around a set of markers (an objective's markers), drawn whatever the layer settings.
+    highlight(ids, foundState = {}) {
+      highlightLayer.clearLayers();
+      for (const id of ids || []) {
+        const r = rowsById.get(id);
+        if (!r) continue;
+        L.marker(r.ll, {
+          icon: L.divIcon({ className: `hl ${foundState[id] ? 'found' : ''}`, html: `<span class="hl-ring" style="--pc:${CATS[r.cat].color}"></span><span class="poi-icon" style="--pc:${CATS[r.cat].color}">${glyphSVG(r.cat)}</span>${ids.length <= 12 ? `<span class="hl-label">${esc(r.name || r.type)}</span>` : ''}`, iconSize: null }),
+          title: r.name || r.type, keyboard: true, zIndexOffset: 700,
+        }).on('click', () => onSelect?.({ type: 'marker', marker: r, keepHighlight: true })).addTo(highlightLayer);
+      }
+    },
+    fitPoints(points) {
+      if (!points.length) return;
+      if (points.length === 1) return centerOn(ll(points[0][0], points[0][1]), Math.max(map.getZoom(), 4.5));
+      map.flyToBounds(L.latLngBounds(points.map(([x, y]) => ll(x, y))), { ...pad(), maxZoom: 4.75, duration: 0.7 });
+    },
     loadMarkers(data) {
       rows = data.map(([id, cat, x, y, name, type, desc, area, ultimate]) => ({ id, cat, x, y, name, type, desc, area, ultimate, ll: ll(x, y) }))
         .filter((r) => CATS[r.cat]);

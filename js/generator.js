@@ -195,6 +195,10 @@ export function createGenerator(data) {
   let markers = [];
   const MARKER_RANGE = 1500 / (data.meta.world.metersPerUnit || 225); // ~1.5 km in app units
   function setMarkers(list) { markers = list.filter((m) => m.track); }
+  // Markers that belong to an objective already in the run shouldn't be offered again as "nearby".
+  let markerLinks = new Map();
+  function setMarkerLinks(l) { markerLinks = l; }
+  const linkedIds = (taskIds) => new Set(taskIds.flatMap((id) => markerLinks.get(id)?.ids || []));
   function markerItem(m) {
     return { key: `m:${m.id}`, type: 'marker', markerId: m.id, checked: false };
   }
@@ -244,7 +248,7 @@ export function createGenerator(data) {
       regionId: region.id,
       waypointId: waypoint.id,
       fromId: from,
-      items: [travelItem(waypoint), ...tasks.map(taskItem), ...pickMarkers(state, waypoint, state.settings.nearbyMarkers ?? 2).map(markerItem), ambientItem(region)],
+      items: [travelItem(waypoint), ...tasks.map(taskItem), ...pickMarkers(state, waypoint, state.settings.nearbyMarkers ?? 2, linkedIds(tasks.map((t) => t.id))).map(markerItem), ambientItem(region)],
     };
   }
 
@@ -261,7 +265,7 @@ export function createGenerator(data) {
     } else if (item.type === 'ambient') {
       next = ambientItem(region, run.items.filter((i) => i.type === 'ambient').map((i) => i.text));
     } else if (item.type === 'marker') {
-      const used = new Set(run.items.filter((i) => i.markerId).map((i) => i.markerId));
+      const used = new Set([...run.items.filter((i) => i.markerId).map((i) => i.markerId), ...linkedIds(run.items.filter((i) => i.taskId).map((i) => i.taskId))]);
       const [m] = pickMarkers(state, waypoint, 1, used, new Set());
       if (!m) return run;
       next = markerItem(m);
@@ -293,5 +297,5 @@ export function createGenerator(data) {
     return { ...run, items };
   }
 
-  return { generate, reroll, addObjective, eligibleTasks, nextInQuestline, setMarkers };
+  return { generate, reroll, addObjective, eligibleTasks, nextInQuestline, setMarkers, setMarkerLinks };
 }
