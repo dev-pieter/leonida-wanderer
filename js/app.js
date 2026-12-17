@@ -2,7 +2,8 @@ import DATA from './data.js';
 import * as store from './store.js';
 import { createGenerator } from './generator.js';
 import { createMap } from './map.js';
-import { createMap3D, webglAvailable } from './map3d.js';
+import { CATS, GROUPS, glyphSVG } from './categories.js';
+import { createDrawer } from './drawer.js';
 
 const KINDS = {
   mission: 'Side mission',
@@ -27,10 +28,62 @@ let state = store.load();
 const gen = createGenerator(DATA);
 const ui = { tab: 'explore', kind: 'all', region: 'all', status: 'open', q: '', limit: 60 };
 
-const map = DATA.meta.map && webglAvailable()
-  ? createMap3D($('#map'), DATA, { onSelect: openSheet })
-  : createMap($('#map'), DATA, { onSelect: openSheet });
-if (!map.toggleTilt) $('#tiltBtn').hidden = true;
+const map = createMap($('#map'), DATA, {
+  onSelect: (sel) => openSheet(sel),
+  // Tapping empty map: close a card if one is open, otherwise get the drawer out of the way.
+  onMapTap: () => { if (!$('#sheet').hidden) closeSheet(); else drawer.collapse(); },
+});
+
+const drawer = createDrawer({
+  drawer: $('#drawer'),
+  header: $('#drawerHead'),
+  scroller: $('#screen'),
+  onChange: () => requestAnimationFrame(layoutInsets), // deferred: runs during createDrawer() too
+});
+
+// Tell the map which part of it is covered by UI, so focusing centres in the visible area.
+function layoutInsets() {
+  const root = document.documentElement;
+  if (drawer.mobile) {
+    const peekCovered = $('.tabs').offsetHeight + $('#drawerHead').offsetHeight;
+    const bottom = drawer.snap === 'full' ? peekCovered : Math.max(peekCovered, Math.round(drawer.covered));
+    root.style.setProperty('--map-bottom', `${bottom}px`);
+    const sheetH = $('#sheet').hidden ? 0 : $('.sheet-card').offsetHeight;
+    map.setInsets({ top: $('.topbar').getBoundingClientRect().bottom, right: 0, left: 0, bottom: Math.max(bottom, sheetH + $('.tabs').offsetHeight) });
+  } else {
+    const panel = $('.phone').getBoundingClientRect();
+    root.style.setProperty('--map-bottom', '0px');
+    const sheet = $('#sheet').hidden ? null : $('.sheet-card').getBoundingClientRect();
+    // Leave room for the control column beside the panel, and for an open card on the left.
+    map.setInsets({ top: $('.topbar').getBoundingClientRect().bottom, right: window.innerWidth - panel.left + 56, left: sheet ? sheet.right : 0, bottom: 0 });
+  }
+}
+window.addEventListener('resize', () => requestAnimationFrame(layoutInsets));
+
+// ---------- map markers (loaded after first paint; ~1.3 MB) ----------
+const markerById = new Map();
+const markerMeta = { sources: [] };
+fetch('assets/data/markers.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  .then((json) => {
+    markerMeta.sources = json.sources || [];
+    for (const [id, cat, x, y, name, type, desc, area, ultimate] of json.rows) {
+      if (!CATS[cat]) continue;
+      markerById.set(id, { id, cat, x, y, name, type, desc, area, ultimate, track: CATS[cat].track });
+    }
+    map.loadMarkers(json.rows);
+    map.setFound(state.found);
+    map.setHideFound(state.settings.hideFound);
+    gen.setMarkers([...markerById.values()]);
+    renderAll();
+  })
+  .catch(() => toast('Map markers could not be loaded'));
+const markerTitle = (m) => m.name || m.type || CATS[m.cat]?.label || 'Marker';
+
+function setFound(id, v) {
+  if (v) state.found[id] = Date.now(); else delete state.found[id];
+  map.setFound(state.found);
+}
 
 function persist() {
   if (!store.save(state)) toast('Progress could not be saved in this browser');
@@ -88,6 +141,31 @@ function renderProgress() {
     </div>`).join('');
 }
 
+// ---------- peek (always-visible strip at the top of the drawer) ----------
+function renderPeek() {
+  const p = $('#peek');
+  const run = state.run;
+  $('#waypointBtn').hidden = !run;
+  if (!run) {
+    p.innerHTML = `
+      <div class="peek-row">
+        <div class="peek-text"><span class="peek-kicker">Leonida is waiting</span><b>Where to next?</b></div>
+        <button class="btn btn-go btn-peek" id="startBtnPeek">Start</button>
+      </div>`;
+    return;
+  }
+  const r = regionById[run.regionId], l = locById[run.waypointId];
+  const done = run.items.filter((i) => i.checked).length;
+  p.innerHTML = `
+    <div class="peek-row" style="--rc:${r.color}">
+      <div class="peek-text">
+        <span class="peek-kicker run-region">${esc(r.name)}</span>
+        <b>${esc(l.name)}</b>
+      </div>
+      <div class="peek-count" aria-label="${done} of ${run.items.length} objectives done"><b>${done}</b>/${run.items.length}</div>
+    </div>`;
+}
+
 // ---------- explore ----------
 function objectiveHTML(item) {
   if (item.type === 'travel') {
@@ -116,6 +194,27 @@ function objectiveHTML(item) {
         <div class="obj-actions">
           <button class="icon-btn" data-reroll="${item.key}" aria-label="Swap" title="Swap">${ICON.reroll}</button>
         </div>
+      </li>`;
+  }
+  if (item.type === 'marker') {
+    const m = markerById.get(item.markerId);
+    if (!m) return '';
+    const c = CATS[m.cat];
+    const wp = locById[state.run?.waypointId];
+    const km = wp ? (Math.hypot(m.x - wp.x, m.y - wp.y) * DATA.meta.world.metersPerUnit / 1000) : 0;
+    return `
+      <li class="obj ${item.checked ? 'checked' : ''}" style="--kc:${c.color}">
+        <input type="checkbox" class="check" data-item="${item.key}" ${item.checked ? 'checked' : ''} aria-label="${c.track === 'found' ? 'Found' : 'Done'}: ${esc(markerTitle(m))}">
+        <div>
+          <div class="obj-kind">${esc(m.type || c.label)}, nearby</div>
+          <div class="obj-title">${c.track === 'found' ? 'Find' : 'Do'}: ${esc(markerTitle(m))}</div>
+          <div class="obj-sub">${esc(m.area || '')}${m.area ? '. ' : ''}${km < 0.1 ? 'Right at the waypoint' : `${km.toFixed(1)} km from the waypoint`}</div>
+        </div>
+        <div class="obj-actions">
+          <button class="icon-btn" data-marker="${esc(m.id)}" aria-label="Show on map" title="Show on map">${ICON.pin}</button>
+          <button class="icon-btn" data-reroll="${item.key}" aria-label="Swap for another nearby" title="Swap for another nearby">${ICON.reroll}</button>
+        </div>
+        ${m.desc ? `<details class="obj-more"><summary>Details</summary><p>${esc(m.desc)}</p></details>` : ''}
       </li>`;
   }
   const t = taskById[item.taskId];
@@ -206,10 +305,25 @@ function startRun(opts = {}) {
   if (state.run) archiveRun();
   state.run = gen.generate(state, opts);
   persist();
-  renderAll();
-  map.focusRun(state.run);
   closeSheet();
   if (ui.tab !== 'explore') switchTab('explore');
+  renderAll();
+  drawer.open('half');
+  $('#screen').scrollTop = 0;
+  requestAnimationFrame(() => { layoutInsets(); map.focusRun(state.run); });
+}
+
+// Show a place on the map: on phones, get the drawer out of the way first.
+function showOnMap(l) {
+  drawer.collapse();
+  openSheet({ type: 'location', location: l, noPan: true });
+  requestAnimationFrame(() => { layoutInsets(); map.focusLocation(l); });
+}
+
+function nearestPlace(x, y) {
+  let best = null, bd = Infinity;
+  for (const l of DATA.locations) { const d = Math.hypot(l.x - x, l.y - y); if (d < bd) { bd = d; best = l; } }
+  return best;
 }
 
 function archiveRun() {
@@ -228,6 +342,7 @@ function onItemToggle(key, checked) {
   item.checked = checked;
   if (item.type === 'travel') setVisited(item.locationId, checked);
   if (item.type === 'task') setTaskDone(item.taskId, checked);
+  if (item.type === 'marker') setFound(item.markerId, checked);
   persist();
   renderAll();
   if (checked && run.items.every((i) => i.checked)) toast('Run complete. Nice.');
@@ -335,11 +450,29 @@ function renderLog() {
       <div class="stat"><b>${totalChecked}</b><span>Objectives ticked</span></div>
       <div class="stat"><b>${Object.keys(state.visited).length}</b><span>Places seen</span></div>
     </div>
+    ${markerById.size ? markerProgressHTML() : ''}
     ${runs.length ? `<ul class="log-list">${runs.map((r) => `
       <li class="log-item">
         <h4>${esc(locById[r.waypointId]?.name || 'Unknown')}, ${esc(regionById[r.regionId]?.name || '')}</h4>
         <p>${fmt(r.createdAt)}. ${r.checked}/${r.items.length} objectives done.</p>
       </li>`).join('')}</ul>` : '<p class="cdetail">Finished runs show up here. Start one from the Explore tab.</p>'}`;
+}
+
+function markerProgressHTML() {
+  const rows = GROUPS.filter(([g]) => g === 'collect' || g === 'activity').flatMap(([g]) =>
+    Object.entries(CATS).filter(([, c]) => c.group === g && c.track).map(([id, c]) => {
+      let total = 0, done = 0;
+      for (const m of markerById.values()) if (m.cat === id) { total++; if (state.found[m.id]) done++; }
+      return { id, c, total, done };
+    })).filter((r) => r.total);
+  return `
+    <h3 class="group-head">Collectibles and activities</h3>
+    <div class="empty-stats marker-progress">${rows.map(({ c, total, done }) => `
+      <div class="region-meter" style="--rc:${c.color}">
+        <span>${esc(c.label)}</span><span>${done}/${total}</span>
+        <div class="bar"><i style="width:${pct(done, total)}%"></i></div>
+      </div>`).join('')}</div>
+    <h3 class="group-head" style="margin-top:22px">Finished runs</h3>`;
 }
 
 // ---------- settings ----------
@@ -354,6 +487,8 @@ function renderSettings() {
       <small>Hides objectives the other protagonist has to do.</small></div>
     <div class="field"><span>Objectives per run</span>${seg('objectives', [[2, '2'], [3, '3'], [4, '4'], [5, '5']], s.objectives)}
       <small>Not counting the waypoint and the "while you're there" extra.</small></div>
+    <div class="field"><span>Nearby collectibles and activities</span>${seg('nearbyMarkers', [[0, 'None'], [1, '1'], [2, '2'], [3, '3']], s.nearbyMarkers)}
+      <small>Added to each run from the map markers within about 1.5 km of the waypoint.</small></div>
     ${toggle('includeMissions', 'Include side missions', 'Questlines are offered one mission at a time, in order.')}
     ${toggle('boostCellerica', 'Push the Cellerica questline', 'Andy\'s missions come up more often until they\'re done.')}
     ${toggle('preferUnvisited', 'Prefer new places', 'Waypoints lean toward places you haven\'t visited.')}
@@ -370,14 +505,57 @@ function renderSettings() {
       <div class="btn-row"><button class="btn" id="resetBtn">Clear all progress</button></div>
     </div>
     <p class="fineprint">Fan-made companion, not affiliated with Rockstar Games or Take-Two.
-    Map tiles and landmark positions: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.org</a> and contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Tiles are stitched and downscaled here, and the 3D relief is an approximation derived from them, not GTADB's elevation data.
+    Map tiles and landmark positions: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.org</a> and contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Collectible, activity and service markers: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira and contributors), CC BY 4.0, regrouped into this app's categories. Some place positions were cross-checked against <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> by jeanropke.
     Content compiled ${esc(DATA.meta?.compiled || '')} from community guides${DATA.meta?.sources?.length ? `: ${DATA.meta.sources.slice(0, 12).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}` : ''}.</p>`;
 }
 
 // ---------- sheet (map selection) ----------
 function openSheet(sel) {
   const body = $('#sheetBody');
-  if (sel.type === 'location') {
+  $('#sheet').dataset.type = sel.type;
+  if (sel.type === 'layers') {
+    const cats = map.categories();
+    const credit = markerMeta.sources.map((src) => `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>`).join(' and ');
+    body.innerHTML = `
+      <h3 id="sheetTitle">Map layers</h3>
+      <ul class="legend-list">
+        <li><i class="lg lg-open"></i>Place to explore</li>
+        <li><i class="lg lg-tasks"></i>Has open objectives</li>
+        <li><i class="lg lg-visited"></i>Visited</li>
+        <li><i class="lg lg-approx"></i>Position approximate</li>
+      </ul>
+      <label class="toggle"><span>Hide what I've ticked off</span><small>Found collectibles and finished activities disappear from the map.</small><input type="checkbox" data-toggle="hideFound" ${state.settings.hideFound ? 'checked' : ''}></label>
+      ${cats.length && cats.some((c) => c.count) ? GROUPS.map(([g, label]) => {
+        const list = cats.filter((c) => c.group === g && c.count);
+        if (!list.length) return '';
+        return `
+        <div class="layer-group">
+          <div class="layer-head"><h4>${esc(label)}</h4>
+            <button class="clink" data-layer-all="${g}">${list.every((c) => c.on) ? 'Hide all' : 'Show all'}</button></div>
+          <div class="layer-grid">${list.map((c) => `
+            <label class="layer-opt" style="--pc:${c.color}">
+              <input type="checkbox" data-layer-cat="${c.id}" ${c.on ? 'checked' : ''}>
+              <span class="poi-icon">${glyphSVG(c.id)}</span>
+              <span class="layer-name">${esc(c.label)}</span><small>${c.track ? `${c.done}/` : ''}${c.count}</small>
+            </label>`).join('')}
+          </div>
+        </div>`;
+      }).join('') : '<p>Loading markers…</p>'}
+      <p class="fineprint-inline">Busy layers show up as you zoom in. Marker data: ${credit || 'loading'}, CC BY 4.0.</p>`;
+  } else if (sel.type === 'marker') {
+    const m = sel.marker, c = CATS[m.cat];
+    const near = nearestPlace(m.x, m.y);
+    const km = near ? (Math.hypot(near.x - m.x, near.y - m.y) * DATA.meta.world.metersPerUnit / 1000) : 0;
+    const isFound = !!state.found[m.id];
+    body.innerHTML = `
+      <span class="run-region" style="--rc:${c.color}">${esc(m.type || c.label)}</span>
+      <h3 id="sheetTitle">${esc(markerTitle(m))}</h3>
+      ${m.desc ? `<p>${esc(m.desc)}</p>` : ''}
+      ${m.area || m.ultimate ? `<p class="fineprint-inline">${esc(m.area)}${m.area && m.ultimate ? '. ' : ''}${m.ultimate ? 'Ultimate Edition only.' : ''}</p>` : ''}
+      ${c.track ? `<label class="toggle"><span>${c.track === 'found' ? 'Found it' : 'Done'}</span><small>${c.track === 'found' ? 'Tick it off so runs and the map skip it.' : 'Tick it off once you have done it.'}</small><input type="checkbox" data-found="${esc(m.id)}" ${isFound ? 'checked' : ''}></label>` : ''}
+      ${near ? `<div class="btn-row"><button class="btn btn-go btn-sheet" data-waypoint="${near.id}">Explore around here</button></div>
+      <p class="fineprint-inline">Starts a run from ${esc(near.name)}${km > 0.15 ? `, ${km.toFixed(1)} km away` : ''}.</p>` : ''}`;
+  } else if (sel.type === 'location') {
     const l = sel.location;
     const r = regionById[l.region];
     const here = DATA.tasks.filter((t) => t.locationId === l.id);
@@ -387,7 +565,7 @@ function openSheet(sel) {
       <h3 id="sheetTitle">${esc(l.name)}</h3>
       <p>${esc(l.description || '')}${l.approx ? ' <span class="confidence-low">Map position is approximate.</span>' : ''}</p>
       <div class="btn-row">
-        <button class="btn btn-go" style="font-size:20px;padding:12px" data-waypoint="${l.id}">Explore from here</button>
+        <button class="btn btn-go btn-sheet" data-waypoint="${l.id}">Explore from here</button>
       </div>
       <label class="toggle"><span>Visited</span><small>Tick it off if you've already been.</small><input type="checkbox" data-loc="${l.id}" ${visited ? 'checked' : ''}></label>
       ${here.length ? `<ul class="clist">${here.map((t) => checklistItemHTML({ task: t })).join('')}</ul>` : ''}`;
@@ -400,14 +578,55 @@ function openSheet(sel) {
       <h3 id="sheetTitle">${esc(r.name)}</h3>
       <p>${esc(r.description || '')}</p>
       <p>${locs.filter((l) => state.visited[l.id]).length} of ${locs.length} places visited. ${tasks.filter((t) => state.done[t.id]).length} of ${tasks.length} objectives done.</p>
-      <div class="btn-row"><button class="btn btn-go" style="font-size:20px;padding:12px" data-region-run="${r.id}">Explore ${esc(r.name)}</button></div>`;
+      <div class="btn-row"><button class="btn btn-go btn-sheet" data-region-run="${r.id}">Explore ${esc(r.name)}</button></div>`;
   }
+  const wasHidden = $('#sheet').hidden;
   $('#sheet').hidden = false;
+  $('.sheet-card').scrollTop = 0;
+  $('.sheet-card').style.transform = '';
+  if (wasHidden) $('.sheet-card').classList.add('rising');
+  drawer.collapse();
+  requestAnimationFrame(() => {
+    layoutInsets();
+    const at = sel.type === 'location' ? sel.location : sel.type === 'marker' ? sel.marker : null;
+    if (at && !sel.noPan) map.ensureVisible(at.x, at.y);
+  });
 }
-function closeSheet() { $('#sheet').hidden = true; }
+function closeSheet() {
+  if ($('#sheet').hidden) return;
+  $('#sheet').hidden = true;
+  requestAnimationFrame(layoutInsets);
+}
+
+// Drag the card's grip down to dismiss it (phones).
+(() => {
+  const card = $('.sheet-card');
+  card.addEventListener('animationend', () => card.classList.remove('rising'));
+  let d = null;
+  $('#sheetGrip').addEventListener('pointerdown', (e) => {
+    d = { y: e.clientY, t: performance.now(), dy: 0 };
+    card.style.transition = 'none';
+    const move = (ev) => { d.dy = Math.max(0, ev.clientY - d.y); card.style.transform = `translateY(${d.dy}px)`; };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      card.style.transition = '';
+      const v = d.dy / Math.max(1, performance.now() - d.t);
+      if (d.dy > 90 || v > 0.6) closeSheet();
+      card.style.transform = '';
+      d = null;
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+})();
 
 // ---------- tabs ----------
-function switchTab(tab) {
+function switchTab(tab, fromTap = false) {
+  if (fromTap && drawer.mobile) {
+    // Tapping the open tab again tucks the drawer away; any other tab opens it.
+    if (tab === ui.tab && drawer.snap !== 'peek') { drawer.collapse(); return; }
+    drawer.open(tab === 'explore' ? 'half' : 'full');
+    closeSheet();
+  }
   ui.tab = tab;
   document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== `panel-${tab}`; });
@@ -421,6 +640,7 @@ function renderPanel() {
 
 function renderAll() {
   renderProgress();
+  renderPeek();
   renderPanel();
   map.renderState(state, state.run);
 }
@@ -429,8 +649,10 @@ function renderAll() {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.classList.contains('tab')) return switchTab(b.dataset.tab);
-  if (b.id === 'startBtn') return startRun();
+  if (b.classList.contains('tab')) return switchTab(b.dataset.tab, true);
+  if (b.id === 'startBtn' || b.id === 'startBtnPeek') return startRun();
+  if (b.id === 'waypointBtn' && state.run) { drawer.collapse(); closeSheet(); return requestAnimationFrame(() => { layoutInsets(); map.focusRun(state.run); }); }
+  if (b.id === 'layersBtn') return openSheet({ type: 'layers' });
   if (b.id === 'newWaypointBtn') return startRun();
   if (b.id === 'finishBtn') {
     const all = state.run.items.every((i) => i.checked);
@@ -441,7 +663,20 @@ document.addEventListener('click', (e) => {
   }
   if (b.id === 'addObjBtn') { state.run = gen.addObjective(state, state.run); persist(); return renderAll(); }
   if (b.dataset.reroll) { state.run = gen.reroll(state, state.run, b.dataset.reroll); persist(); return renderAll(); }
-  if (b.dataset.focus) { const l = locById[b.dataset.focus]; if (l) { map.focusLocation(l); openSheet({ type: 'location', location: l }); } return; }
+  if (b.dataset.focus) { const l = locById[b.dataset.focus]; if (l) showOnMap(l); return; }
+  if (b.dataset.marker) {
+    const m = markerById.get(b.dataset.marker);
+    if (!m) return;
+    drawer.collapse();
+    openSheet({ type: 'marker', marker: m, noPan: true });
+    return requestAnimationFrame(() => { layoutInsets(); map.focusPoint(m.x, m.y); });
+  }
+  if (b.dataset.layerAll) {
+    const list = map.categories().filter((c) => c.group === b.dataset.layerAll && c.count);
+    const value = !list.every((c) => c.on);
+    for (const c of list) map.setCategory(c.id, value);
+    return openSheet({ type: 'layers' });
+  }
   if (b.dataset.waypoint) return startRun({ waypointId: b.dataset.waypoint });
   if (b.dataset.regionRun) return startRun({ regionId: b.dataset.regionRun });
   if (b.dataset.questTask) return startRun({ taskId: b.dataset.questTask });
@@ -449,7 +684,7 @@ document.addEventListener('click', (e) => {
   if (b.id === 'moreBtn') { ui.limit += 60; return renderChecklist(); }
   if (b.dataset.set) {
     const v = b.dataset.val;
-    state.settings[b.dataset.set] = b.dataset.set === 'objectives' ? Number(v) : v;
+    state.settings[b.dataset.set] = ['objectives', 'nearbyMarkers'].includes(b.dataset.set) ? Number(v) : v;
     persist(); return renderSettings();
   }
   if (b.id === 'exportBtn') {
@@ -465,8 +700,7 @@ document.addEventListener('click', (e) => {
   if (b.id === 'sheetClose') return closeSheet();
   if (b.id === 'zoomIn') return map.zoomIn();
   if (b.id === 'zoomOut') return map.zoomOut();
-  if (b.id === 'zoomReset') return map.reset();
-  if (b.id === 'tiltBtn') { const on = map.toggleTilt(); b.setAttribute('aria-pressed', String(on)); return; }
+  if (b.id === 'zoomReset') { drawer.collapse(); return requestAnimationFrame(() => { layoutInsets(); map.reset(); }); }
 });
 
 document.addEventListener('change', (e) => {
@@ -476,7 +710,7 @@ document.addEventListener('change', (e) => {
     setTaskDone(t.dataset.task, t.checked);
     const it = state.run?.items.find((i) => i.taskId === t.dataset.task);
     if (it) it.checked = t.checked;
-    persist(); renderProgress(); map.renderState(state, state.run);
+    persist(); renderProgress(); renderPeek(); map.renderState(state, state.run);
     t.closest('.citem')?.classList.toggle('done', t.checked);
     if (ui.tab !== 'checklist') renderPanel();
     return;
@@ -485,12 +719,28 @@ document.addEventListener('change', (e) => {
     setVisited(t.dataset.loc, t.checked);
     const it = state.run?.items.find((i) => i.type === 'travel' && i.locationId === t.dataset.loc);
     if (it) it.checked = t.checked;
-    persist(); renderProgress(); map.renderState(state, state.run);
+    persist(); renderProgress(); renderPeek(); map.renderState(state, state.run);
     t.closest('.citem')?.classList.toggle('done', t.checked);
     if (ui.tab === 'explore') renderExplore();
     return;
   }
-  if (t.dataset.toggle) { state.settings[t.dataset.toggle] = t.checked; return persist(); }
+  if (t.dataset.toggle) {
+    state.settings[t.dataset.toggle] = t.checked;
+    if (t.dataset.toggle === 'hideFound') map.setHideFound(t.checked);
+    return persist();
+  }
+  if (t.dataset.found) {
+    setFound(t.dataset.found, t.checked);
+    const it = state.run?.items.find((i) => i.markerId === t.dataset.found);
+    if (it) it.checked = t.checked;
+    persist(); renderPeek(); map.renderState(state, state.run);
+    if (ui.tab === 'explore' || ui.tab === 'log') renderPanel();
+    return;
+  }
+  if (t.dataset.layerCat) {
+    if (map.setCategory(t.dataset.layerCat, t.checked) === 'zoom') toast('Zoom in to see them');
+    return;
+  }
   if (t.id === 'regionFilter') { ui.region = t.value; ui.limit = 60; return renderChecklist(); }
   if (t.id === 'statusFilter') { ui.status = t.value; ui.limit = 60; return renderChecklist(); }
   if (t.id === 'importFile' && t.files[0]) {
@@ -531,4 +781,13 @@ const ICON = {
 try { const t = localStorage.getItem('leonida-wanderer:tab'); if (t && KINDS && ['explore', 'checklist', 'log', 'settings'].includes(t)) ui.tab = t; } catch {}
 switchTab(ui.tab);
 renderAll();
-if (state.run) requestAnimationFrame(() => map.focusRun(state.run));
+requestAnimationFrame(() => {
+  layoutInsets();
+  if (state.run) map.focusRun(state.run);
+});
+
+// Tapping the peek strip (not its buttons) opens the drawer.
+$('#peek').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  if (drawer.snap === 'peek') drawer.set('half');
+});

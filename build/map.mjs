@@ -1,26 +1,20 @@
-// Builds the 3D map assets from the GTADB community map (CC BY 4.0, https://map.gtadb.org).
+// Builds the map assets from the GTADB community map (CC BY 4.0, https://map.gtadb.org).
 //
 //   git clone --filter=blob:none --no-checkout --depth 1 https://github.com/rolux/gtadb.org.git build/.gtadb
-//   git -C build/.gtadb sparse-checkout set --no-cone /map/data/6/ /maps/tiles/6/day/3/ /LICENSE-DATA
+//   git -C build/.gtadb sparse-checkout set --no-cone /map/data/6/ /LICENSE-DATA /maps/tiles/6/day/0/ \
+//     /maps/tiles/6/day/1/ /maps/tiles/6/day/2/ /maps/tiles/6/day/3/ /maps/tiles/6/day/4/ /maps/tiles/6/day/5/
 //   git -C build/.gtadb checkout main
-//   node build/map.mjs            (needs: npm i sharp)
+//   node build/map.mjs
 //
 // Outputs:
-//   assets/map/leonida-4k.jpg, leonida-2k.jpg  stitched "day" tiles (zoom 3), resized
-//   assets/map/height.png                       approximate relief (see below)
-//   build/research/gtadb-index.json             landmark + area positions in app coordinates
-//
-// Changes made to the GTADB data: tiles are stitched and downscaled; the relief is our own
-// estimate derived from the shaded render (GTADB's elevation model isn't in the repository).
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+//   assets/tiles/{z}/{z},{y},{x}.jpg   GTADB "day" tiles, zoom 0-5, unchanged
+//   build/research/gtadb-index.json    landmark, area and service positions in app coordinates
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GTADB = process.env.GTADB || join(here, '.gtadb');
-const OUT = join(here, '../assets/map');
-mkdirSync(OUT, { recursive: true });
 
 const Z = 3;
 const tileDir = join(GTADB, 'maps/tiles/6/day', String(Z));
@@ -29,47 +23,16 @@ const co = files.map((f) => f.slice(0, -4).split(',').map(Number)); // z,y,x
 const tx0 = Math.min(...co.map((c) => c[2])), tx1 = Math.max(...co.map((c) => c[2]));
 const ty0 = Math.min(...co.map((c) => c[1])), ty1 = Math.max(...co.map((c) => c[1]));
 const W = (tx1 - tx0 + 1) * 256, H = (ty1 - ty0 + 1) * 256;
-console.log(`stitching ${files.length} tiles -> ${W}x${H}`);
 
-const full = await sharp({ create: { width: W, height: H, channels: 3, background: { r: 47, g: 144, b: 176 } } })
-  .composite(files.map((f, i) => ({ input: join(tileDir, f), left: (co[i][2] - tx0) * 256, top: (co[i][1] - ty0) * 256 })))
-  .removeAlpha().raw().toBuffer({ resolveWithObject: true })
-  .then(({ data, info }) => { if (info.channels !== 3) throw new Error(`expected 3 channels, got ${info.channels}`); return data; });
-const base = () => sharp(full, { raw: { width: W, height: H, channels: 3 } });
-await base().resize({ height: 4096 }).jpeg({ quality: 80, mozjpeg: true }).toFile(join(OUT, 'leonida-4k.jpg'));
-await base().resize({ height: 2048 }).jpeg({ quality: 78, mozjpeg: true }).toFile(join(OUT, 'leonida-2k.jpg'));
-
-// ---------- approximate relief ----------
-// Leonida is mostly flat; hills are in the north (Mount Kalaga). The render's hillshading shows up as
-// local light/dark variation in vegetated areas, so we use that (weighted toward the north) as relief.
-const HW = 396, HH = 512;
-const { data } = await base().resize(HW, HH).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-const lum = new Float32Array(HW * HH), land = new Uint8Array(HW * HH), green = new Uint8Array(HW * HH);
-for (let i = 0; i < HW * HH; i++) {
-  const r = data[i * 3], g = data[i * 3 + 1], b = data[i * 3 + 2];
-  lum[i] = 0.3 * r + 0.59 * g + 0.11 * b;
-  land[i] = b - r > 50 ? 0 : 1;
-  green[i] = g > r + 8 && g > b + 4 && lum[i] < 200 ? 1 : 0;
+// Copy the tile pyramid (zoom 0-5) for the 2D map. Zoom 6 is ~4x the size of 0-5 combined, so the
+// app over-zooms zoom 5 instead.
+const TILES = join(here, '../assets/tiles');
+for (let z = 0; z <= 5; z++) {
+  const src = join(GTADB, 'maps/tiles/6/day', String(z));
+  rmSync(join(TILES, String(z)), { recursive: true, force: true });
+  cpSync(src, join(TILES, String(z)), { recursive: true });
 }
-const rel = new Float32Array(HW * HH);
-const R = 3;
-let max = 0;
-for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) {
-  let s = 0, s2 = 0, n = 0;
-  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-    const xx = Math.min(HW - 1, Math.max(0, x + dx)), yy = Math.min(HH - 1, Math.max(0, y + dy));
-    const j = yy * HW + xx;
-    if (!green[j]) continue;
-    s += lum[j]; s2 += lum[j] * lum[j]; n++;
-  }
-  const north = Math.min(1, Math.max(0, (0.52 - y / HH) / 0.22));
-  const i = y * HW + x;
-  rel[i] = land[i] && n > 8 ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) * (0.15 + 0.85 * north) : 0;
-  max = Math.max(max, rel[i]);
-}
-const hbuf = Buffer.alloc(HW * HH);
-for (let i = 0; i < HW * HH; i++) hbuf[i] = Math.min(255, Math.round((rel[i] / max) * 230 + land[i] * 25));
-await sharp(hbuf, { raw: { width: HW, height: HH, channels: 1 } }).blur(4).toColourspace('b-w').png().toFile(join(OUT, 'height.png'));
+console.log('tiles copied to assets/tiles');
 
 // ---------- coordinates ----------
 // GTADB game coords -> pixel at zoom Z: px = (x + 16384) * 2^Z / 32, py = (16384 - y) * 2^Z / 32.
@@ -96,9 +59,68 @@ const median = (arr) => { const s = [...arr].sort((a, b) => a - b); return s[Mat
 const areas = Object.fromEntries(Object.entries(areaPts).filter(([, pts]) => pts.length >= 2).map(([a, pts]) => [a, {
   x: median(pts.map((p) => p[0])), y: median(pts.map((p) => p[1])), n: pts.length,
 }]));
+// ---------- services and sights ----------
+// GTADB tags businesses with "#type" tags. Group them into the categories the map can filter on.
+const CATEGORY = {
+  guns: ['#guns'],
+  paynspray: ['#paynspray', "#pay'n'spray"],
+  modshop: ['#modshop'],
+  safehouse: ['#safehouse'],
+  gas: ['#gas'],
+  clothes: ['#casual', '#formal', '#shoes', '#thrift', '#sportswear', '#clothing'],
+  style: ['#hair', '#tattoos'],
+  food: ['#food', '#fastfood', '#streetfood', '#deli', '#ice', '#juice', '#drivethru'],
+  drinks: ['#bar', '#beer', '#drinks', '#nightclub', '#stripclub'],
+  shop: ['#convenience', '#liquor', '#electronics', '#jewels', '#diamonds', '#souvenirs', '#pawn', '#fence', '#pharmacy', '#bargain', '#loans', '#bank'],
+  fun: ['#racetrack', '#tennis', '#golf', '#gym', '#volleyball', '#ferriswheel'],
+  transit: ['#airport', '#airbase', '#train', '#metro', '#metromover'],
+  sight: ['#curiosity', '#curiosities', '#sculpture', '#landmark', '#landmarks', '#blimp', 'landmark'],
+  nature: ['natural'],
+  civic: ['#police', '#hospital', '#jail'],
+};
+const tagToCat = {};
+for (const [cat, tags] of Object.entries(CATEGORY)) for (const t of tags) tagToCat[t] ||= cat;
+const SUBTYPE = {
+  '#bank': 'Bank', '#loans': 'Payday loans', '#convenience': 'Convenience store', '#liquor': 'Liquor store',
+  '#electronics': 'Electronics', '#jewels': 'Jeweller', '#diamonds': 'Jeweller', '#souvenirs': 'Gift shop',
+  '#pawn': 'Pawn shop', '#fence': 'Fence', '#pharmacy': 'Pharmacy', '#bargain': 'Discount store',
+  '#hair': 'Barber', '#tattoos': 'Tattoo parlour', '#bar': 'Bar', '#beer': 'Bar', '#nightclub': 'Nightclub',
+  '#stripclub': 'Strip club', '#food': 'Restaurant', '#fastfood': 'Fast food', '#streetfood': 'Street food',
+  '#deli': 'Deli', '#ice': 'Ice cream', '#juice': 'Juice bar', '#drivethru': 'Drive-thru', '#racetrack': 'Racetrack',
+  '#tennis': 'Tennis', '#golf': 'Golf', '#gym': 'Gym', '#volleyball': 'Beach volleyball', '#ferriswheel': 'Ferris wheel',
+  '#airport': 'Airport', '#airbase': 'Air base', '#train': 'Train station', '#metro': 'Metro station',
+  '#metromover': 'Metromover station', '#police': 'Police station', '#hospital': 'Hospital', '#jail': 'Prison',
+  '#casual': 'Clothes', '#formal': 'Formal wear', '#shoes': 'Shoes', '#thrift': 'Thrift store', '#sportswear': 'Sportswear',
+  '#clothing': 'Clothes', '#guns': 'Gun store', '#paynspray': "Pay 'n' Spray", "#pay'n'spray": "Pay 'n' Spray",
+  '#modshop': 'Mod shop', '#safehouse': 'Safehouse', '#gas': 'Gas station', '#curiosity': 'Curiosity',
+  '#curiosities': 'Curiosity', '#sculpture': 'Sculpture', '#landmark': 'Landmark', '#landmarks': 'Landmark',
+  '#blimp': 'Blimp', landmark: 'Landmark', natural: 'Nature',
+};
+const pois = [];
+for (const [id, v] of Object.entries(landmarks)) {
+  const [label, coords, , rlAddress, , , tags = []] = v;
+  if (!Array.isArray(coords) || coords.length < 2) continue;
+  if (tags.some((t) => t === 'demolished' || t === 'closed' || t === 'unconfirmed' || t === 'construction')) continue;
+  const tag = tags.find((t) => tagToCat[t] && t.startsWith('#')) || tags.find((t) => tagToCat[t]);
+  if (!tag) continue;
+  const cat = tagToCat[tag];
+  const parts = label.split(', ').map((s) => s.trim()).filter(Boolean);
+  let name = (parts[0] || '').replace(/^"(.*)"$/, '$1').replace(/\?$/, '').trim();
+  if (!name || name === '?') name = '';
+  if ((cat === 'nature' || cat === 'sight') && !name) continue; // unnamed hills and statues aren't useful
+  const [x, y] = toApp(coords);
+  pois.push({
+    id, cat, sub: SUBTYPE[tag] || '', name, area: parts.slice(1).join(', '), x, y,
+    ...(tags.includes('enterable') ? { enterable: 1 } : {}),
+    ...(rlAddress ? { rl: String(rlAddress).split(',')[0] } : {}),
+  });
+}
+console.log(`pois: ${pois.length}`, Object.fromEntries(Object.keys(CATEGORY).map((c) => [c, pois.filter((p) => p.cat === c).length])));
+
 writeFileSync(join(here, 'research/gtadb-index.json'), JSON.stringify({
   source: 'https://map.gtadb.org (CC BY 4.0)',
   world: { w: +(W / H * 100).toFixed(3), h: 100, metersPerUnit: (H / k) / 100 },
-  names, areas,
+  names, areas, pois,
+  tiles: { tx0, ty0, Z },
 }));
 console.log(`index: ${Object.keys(names).length} names, ${Object.keys(areas).length} areas; world ${W / H * 100} x 100, ${(H / k / 100).toFixed(1)} m per unit`);

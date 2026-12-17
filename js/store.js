@@ -5,6 +5,7 @@ const KEY = 'leonida-wanderer:v1';
 const defaults = () => ({
   done: {},        // taskId -> timestamp
   visited: {},     // locationId -> timestamp
+  found: {},       // map marker id (collectible / activity) -> timestamp
   run: null,       // current exploration run
   history: [],     // finished / abandoned runs (most recent first)
   settings: {
@@ -13,6 +14,8 @@ const defaults = () => ({
     includeMissions: true,
     boostCellerica: true,
     preferUnvisited: true,
+    nearbyMarkers: 2,        // collectibles / activities near the waypoint added to each run
+    hideFound: false,        // hide ticked-off map markers
   },
   createdAt: Date.now(),
 });

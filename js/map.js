@@ -1,315 +1,306 @@
-// Stylised SVG map of Leonida with pan / zoom / pinch and a waypoint marker.
-// Coordinates in the data are 0-100; the SVG world is 0-1000.
+// 2D tile map of Leonida (GTADB community tiles) with places, services, the current waypoint and
+// its objectives. Leaflet handles pan, pinch, double-tap and inertia.
+import * as L from '../assets/vendor/leaflet/leaflet-src.esm.js';
+import { CATS, DEFAULT_ON, glyphSVG } from './categories.js';
 
-const NS = 'http://www.w3.org/2000/svg';
-const S = 10;
-const el = (tag, attrs = {}, parent) => {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  if (parent) parent.appendChild(n);
-  return n;
-};
+const LAYERS_KEY = 'leonida-wanderer:layers';
 
-// Closed Catmull-Rom → cubic Bézier so coastlines look organic, not polygonal.
-function smoothPath(points, tension = 0.5) {
-  const p = points.map(([x, y]) => [x * S, y * S]);
-  const n = p.length;
-  if (n < 3) return '';
-  let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
-    const c1x = p1[0] + ((p2[0] - p0[0]) / 6) * tension * 2;
-    const c1y = p1[1] + ((p2[1] - p0[1]) / 6) * tension * 2;
-    const c2x = p2[0] - ((p3[0] - p1[0]) / 6) * tension * 2;
-    const c2y = p2[1] - ((p3[1] - p1[1]) / 6) * tension * 2;
-    d += `C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-  }
-  return d + 'Z';
-}
+// GTADB tiles: pixel at zoom z = ((x + 16384) * 2^z / 32, (16384 - y) * 2^z / 32), x east / y north in metres.
+const CRS = L.extend({}, L.CRS.Simple, { transformation: new L.Transformation(1 / 32, 512, -1 / 32, 512) });
 
-export function createMap(container, data, { onSelect } = {}) {
-  const svg = el('svg', { class: 'map-svg', role: 'img', 'aria-label': 'Map of Leonida' });
-  container.appendChild(svg);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const defs = el('defs', {}, svg);
-  defs.innerHTML = `
-    <radialGradient id="sea" cx="62%" cy="78%" r="85%">
-      <stop offset="0" stop-color="var(--sea-glow)"/>
-      <stop offset="0.45" stop-color="var(--sea-mid)"/>
-      <stop offset="1" stop-color="var(--sea-deep)"/>
-    </radialGradient>
-    <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="var(--land-top)"/>
-      <stop offset="1" stop-color="var(--land-bottom)"/>
-    </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="6" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="shore" x="-10%" y="-10%" width="120%" height="120%">
-      <feMorphology operator="dilate" radius="6" in="SourceAlpha" result="d"/>
-      <feGaussianBlur stdDeviation="8" in="d" result="b"/>
-      <feFlood flood-color="var(--shore)" flood-opacity="0.55"/>
-      <feComposite in2="b" operator="in" result="s"/>
-      <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-      <path d="M50 0H0V50" fill="none" stroke="var(--grid)" stroke-width="1"/>
-    </pattern>`;
+export function createMap(container, data, { onSelect, onMapTap } = {}) {
+  const { toGame, tiles, maxNativeZoom = 5, credit } = data.meta.map;
+  const ll = (x, y) => L.latLng(y * toGame.sy + toGame.oy, x * toGame.sx + toGame.ox);
 
-  const world = el('g', { class: 'world' }, svg);
-  el('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: 'url(#sea)' }, world);
-  el('rect', { x: -2000, y: -2000, width: 5000, height: 5000, fill: 'url(#grid)' }, world);
+  // World extent = the tile pyramid (zoom 3 covers tiles 4..20 x 4..25 at 256px).
+  const world = L.latLngBounds(ll(0, 0), ll(data.meta.world.w, data.meta.world.h));
+  const insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
-  const landLayer = el('g', { class: 'land', filter: 'url(#shore)' }, world);
-  const regionLayer = el('g', { class: 'regions' }, world);
-  const labelLayer = el('g', { class: 'region-labels' }, world);
-  const routeLayer = el('g', { class: 'route' }, world);
-  const markerLayer = el('g', { class: 'markers' }, world);
-  const waypointLayer = el('g', { class: 'waypoint-layer' }, world);
+  const map = L.map(container, {
+    crs: CRS,
+    zoomControl: false,
+    attributionControl: false,
+    zoomSnap: 0.25,
+    zoomDelta: 0.75,
+    wheelPxPerZoomLevel: 110,
+    minZoom: 0,
+    maxZoom: maxNativeZoom + 1,
+    maxBounds: world.pad(0.08),
+    maxBoundsViscosity: 0.85,
+    bounceAtZoomLimits: false,
+    tapTolerance: 12,
+    inertiaDeceleration: 2600,
+    worldCopyJump: false,
+    keyboardPanDelta: 120,
+  });
 
-  if (data.meta?.map?.texture) {
-    // Real map render underneath; region outlines are only used for hit-testing labels.
-    el('image', { href: data.meta.map.texture[0], x: 0, y: 0, width: (data.meta.world.w) * S, height: data.meta.world.h * S, preserveAspectRatio: 'none' }, landLayer);
-    landLayer.removeAttribute('filter');
-    for (const r of data.regions) {
-      const [lx, ly] = r.labelAt || centroid(r.polygon || r.polygons[0]);
-      const t = el('text', { x: lx * S, y: ly * S, class: 'region-label', 'text-anchor': 'middle', 'data-region': r.id }, labelLayer);
-      t.textContent = r.name;
-      t.style.pointerEvents = 'auto';
-      t.style.cursor = 'pointer';
-      t.addEventListener('click', () => onSelect?.({ type: 'region', region: r }));
-    }
-  } else {
-    for (const shape of data.landShapes || []) {
-      el('path', { d: smoothPath(shape.points, shape.tension ?? 0.5), fill: 'url(#land)' }, landLayer);
-    }
-    for (const r of data.regions) {
-      const polys = r.polygons || [r.polygon];
-      for (const poly of polys) {
-        el('path', { d: smoothPath(poly, r.tension ?? 0.5), fill: 'url(#land)' }, landLayer);
-        const path = el('path', { d: smoothPath(poly, r.tension ?? 0.5), class: 'region-shape', 'data-region': r.id, style: `--region:${r.color}` }, regionLayer);
-        path.addEventListener('click', () => onSelect?.({ type: 'region', region: r }));
-      }
-      const [lx, ly] = r.labelAt || centroid(r.polygon || r.polygons[0]);
-      const t = el('text', { x: lx * S, y: ly * S, class: 'region-label', 'text-anchor': 'middle' }, labelLayer);
-      t.textContent = r.name;
-    }
-  }
+  // Tiles drawn 1px oversize: hides the hairline gaps browsers leave between tiles at fractional zoom.
+  const SeamlessTiles = L.TileLayer.extend({
+    _initTile(tile) {
+      L.TileLayer.prototype._initTile.call(this, tile);
+      const s = this.getTileSize();
+      tile.style.width = `${s.x + 1}px`;
+      tile.style.height = `${s.y + 1}px`;
+    },
+  });
+  new SeamlessTiles(tiles, {
+    minZoom: 0, maxZoom: maxNativeZoom + 1, maxNativeZoom, tileSize: 256, noWrap: true,
+    bounds: world, keepBuffer: 4, updateWhenZooming: false, attribution: credit,
+  }).addTo(map);
 
-  // Location markers
+  // ---------- region labels ----------
+  const regionMarkers = data.regions.map((r) => {
+    const [x, y] = r.labelAt || [r.polygons?.[0]?.[0]?.[0] ?? 0, r.polygons?.[0]?.[0]?.[1] ?? 0];
+    const m = L.marker(ll(x, y), {
+      icon: L.divIcon({ className: 'rl', html: `<span style="--region:${r.color}">${esc(r.name)}</span>`, iconSize: null }),
+      keyboard: true, title: r.name, zIndexOffset: -500,
+    }).on('click', () => onSelect?.({ type: 'region', region: r }));
+    m.addTo(map);
+    return { r, m };
+  });
+
+  // ---------- places ----------
   const markers = new Map();
   for (const loc of data.locations) {
-    const g = el('g', { class: `marker type-${loc.type}`, tabindex: 0, role: 'button', 'aria-label': loc.name }, markerLayer);
-    g.dataset.id = loc.id;
-    const inner = el('g', { class: 'marker-inner' }, g);
-    el('circle', { r: 9, class: 'marker-hit' }, inner);
-    el('circle', { r: 4.5, class: 'marker-dot' }, inner);
-    const label = el('text', { x: 8, y: 4, class: 'marker-label' }, inner);
-    label.textContent = loc.name;
-    const open = () => onSelect?.({ type: 'location', location: loc });
-    g.addEventListener('click', (e) => { e.stopPropagation(); open(); });
-    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    markers.set(loc.id, { g, inner, loc });
+    const m = L.marker(ll(loc.x, loc.y), {
+      icon: L.divIcon({
+        className: `pm type-${loc.type}${loc.approx ? ' approx' : ''}`,
+        html: `<span class="pm-dot"></span><span class="pm-label">${esc(loc.name)}</span>`,
+        iconSize: null,
+      }),
+      keyboard: true, title: loc.name, riseOnHover: true,
+    }).on('click', () => onSelect?.({ type: 'location', location: loc }));
+    m.addTo(map);
+    markers.set(loc.id, { m, loc });
   }
 
-  // ---------- camera ----------
-  const W = (data.meta?.world?.w ?? 100) * S, H = (data.meta?.world?.h ?? 100) * S;
-  const cam = { x: W / 2, y: H / 2, z: 1 }; // centre in world units, zoom
-  const MIN_Z = 0.8, MAX_Z = 7;
-  let size = { w: 1, h: 1 };
+  // ---------- collectibles, activities and services ----------
+  // ~9k markers: only the ones in (or near) the view, in switched-on categories, are in the DOM.
+  let on;
+  try { on = new Set(JSON.parse(localStorage.getItem(LAYERS_KEY)) || DEFAULT_ON); } catch { on = new Set(DEFAULT_ON); }
+  let rows = [];            // { id, cat, x, y, name, type, desc, area, ultimate, ll }
+  const rowsById = new Map();
+  let found = {};           // id -> timestamp
+  let hideFound = false;
+  const shown = new Map();  // id -> L.marker
+  const catCount = {};
+  // Busy categories wait for a closer zoom so the overview stays readable and fast.
+  const minZoomFor = (cat) => baseZoom() + (catCount[cat] <= 150 ? -1 : catCount[cat] <= 400 ? 1.1 : 2.1);
+  const MAX_SHOWN = 900;
 
-  function fitZoom() {
-    // zoom 1 = whole state fits
-    return Math.min(size.w / (W * 1.04), size.h / (H * 1.04));
-  }
-
-  function apply() {
-    const k = fitZoom() * cam.z;
-    const tx = size.w / 2 - cam.x * k;
-    const ty = size.h / 2 - cam.y * k;
-    world.setAttribute('transform', `translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${k.toFixed(5)})`);
-    const inv = 1 / k;
-    for (const { inner, loc } of markers.values()) {
-      inner.setAttribute('transform', `translate(${loc.x * S},${loc.y * S}) scale(${inv.toFixed(5)})`);
-    }
-    waypointLayer.querySelectorAll('[data-anchor]').forEach((n) => {
-      n.setAttribute('transform', `translate(${n.dataset.x},${n.dataset.y}) scale(${inv.toFixed(5)})`);
+  function markerFor(r) {
+    const c = CATS[r.cat];
+    const title = r.name || r.type;
+    const m = L.marker(r.ll, {
+      icon: L.divIcon({
+        className: `poi poi-${r.cat}${found[r.id] ? ' found' : ''}`,
+        html: `<span class="poi-icon" style="--pc:${c.color}">${glyphSVG(r.cat)}</span><span class="poi-label">${esc(title)}</span>`,
+        iconSize: null,
+      }),
+      keyboard: true, title: r.name && r.type ? `${r.name} (${r.type})` : title, zIndexOffset: -200,
     });
-    routeLayer.style.setProperty('--inv', inv);
-    svg.dataset.zoom = cam.z >= 4.2 ? 'near' : cam.z >= 1.8 ? 'mid' : 'far';
-    labelLayer.style.opacity = Math.max(0, Math.min(1, (2.6 - cam.z) / 0.8));
+    m.on('click', () => onSelect?.({ type: 'marker', marker: r }));
+    return m;
   }
 
-  function resize() {
-    const r = container.getBoundingClientRect();
-    size = { w: Math.max(1, r.width), h: Math.max(1, r.height) };
-    svg.setAttribute('width', size.w);
-    svg.setAttribute('height', size.h);
-    apply();
-  }
-  new ResizeObserver(resize).observe(container);
-
-  function screenToWorld(px, py) {
-    const k = fitZoom() * cam.z;
-    return { x: cam.x + (px - size.w / 2) / k, y: cam.y + (py - size.h / 2) / k };
-  }
-
-  function zoomAt(px, py, factor) {
-    const before = screenToWorld(px, py);
-    cam.z = Math.min(MAX_Z, Math.max(MIN_Z, cam.z * factor));
-    const after = screenToWorld(px, py);
-    cam.x += before.x - after.x;
-    cam.y += before.y - after.y;
-    apply();
-  }
-
-  let anim = null;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function flyTo(x, y, z = cam.z, ms = 900) {
-    cancelAnimationFrame(anim);
-    if (reduceMotion.matches) { Object.assign(cam, { x, y, z }); apply(); return; }
-    const from = { ...cam };
-    const t0 = performance.now();
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
-    const step = (now) => {
-      const t = Math.min(1, (now - t0) / ms);
-      const e = ease(t);
-      cam.x = from.x + (x - from.x) * e;
-      cam.y = from.y + (y - from.y) * e;
-      cam.z = from.z + (z - from.z) * e;
-      apply();
-      if (t < 1) anim = requestAnimationFrame(step);
-    };
-    anim = requestAnimationFrame(step);
-  }
-
-  // wheel
-  svg.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const r = svg.getBoundingClientRect();
-    zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
-  }, { passive: false });
-
-  // drag + pinch
-  const pointers = new Map();
-  let last = null, pinch = null, moved = 0;
-  svg.addEventListener('pointerdown', (e) => {
-    cancelAnimationFrame(anim);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    moved = 0;
-    if (pointers.size === 1) last = { x: e.clientX, y: e.clientY };
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) };
+  function syncMarkers() {
+    const z = map.getZoom();
+    const view = map.getBounds().pad(0.3);
+    const want = [];
+    for (const r of rows) {
+      if (!on.has(r.cat) || z < minZoomFor(r.cat)) continue;
+      if (hideFound && found[r.id]) continue;
+      if (view.contains(r.ll)) want.push(r);
     }
-  });
-  svg.addEventListener('pointermove', (e) => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2 && pinch) {
-      const [a, b] = [...pointers.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      const r = svg.getBoundingClientRect();
-      zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / pinch.d);
-      pinch.d = d;
-      moved += 10;
-    } else if (pointers.size === 1 && last) {
-      const dx = e.clientX - last.x, dy = e.clientY - last.y;
-      moved += Math.abs(dx) + Math.abs(dy);
-      if (moved > 4 && !svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId);
-      const k = fitZoom() * cam.z;
-      cam.x -= dx / k;
-      cam.y -= dy / k;
-      last = { x: e.clientX, y: e.clientY };
-      apply();
-    }
-  });
-  const up = (e) => {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) pinch = null;
-    if (pointers.size === 1) last = { ...[...pointers.values()][0] };
-    if (pointers.size === 0) last = null;
-  };
-  svg.addEventListener('pointerup', up);
-  svg.addEventListener('pointercancel', up);
-  // swallow the click that ends a drag so markers don't open
-  svg.addEventListener('click', (e) => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); } }, true);
+    // If a dense view is still too much, keep the rarer categories.
+    if (want.length > MAX_SHOWN) want.sort((a, b) => catCount[a.cat] - catCount[b.cat]).length = MAX_SHOWN;
+    const ids = new Set(want.map((r) => r.id));
+    for (const [id, m] of shown) if (!ids.has(id)) { m.remove(); shown.delete(id); }
+    for (const r of want) if (!shown.has(r.id)) shown.set(r.id, markerFor(r).addTo(map));
+  }
+  map.on('moveend', syncMarkers);
 
-  // ---------- state rendering ----------
+  // ---------- zoom-dependent styling ----------
+  function zoomClass() {
+    // Relative to the whole-map view, so a phone and a desktop get the same detail at the same "closeness".
+    const z = map.getZoom() - baseZoom();
+    container.dataset.zoom = z < 0.75 ? 'far' : z < 2.1 ? 'mid' : z < 3.4 ? 'near' : 'street';
+  }
+  map.on('zoomend', zoomClass);
+
+  // ---------- waypoint, route, objective anchors ----------
+  const runLayer = L.layerGroup().addTo(map);
+  let waypointMarker = null;
+
+  function arc(a, b) {
+    // Gentle curve between two points so the route reads as a flight line, not a road.
+    const pts = [], n = 32;
+    const mx = (a.lng + b.lng) / 2, my = (a.lat + b.lat) / 2;
+    const dx = b.lng - a.lng, dy = b.lat - a.lat;
+    const cx = mx - dy * 0.18, cy = my + dx * 0.18;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = 1 - t;
+      pts.push(L.latLng(u * u * a.lat + 2 * u * t * cy + t * t * b.lat, u * u * a.lng + 2 * u * t * cx + t * t * b.lng));
+    }
+    return pts;
+  }
+
   function renderState(state, run) {
     const taskLocs = new Set();
     for (const t of data.tasks) if (t.locationId && !state.done[t.id]) taskLocs.add(t.locationId);
-    for (const { g, loc } of markers.values()) {
-      g.classList.toggle('visited', !!state.visited[loc.id]);
-      g.classList.toggle('has-tasks', taskLocs.has(loc.id));
-      g.classList.toggle('is-waypoint', run?.waypointId === loc.id);
+    for (const { m, loc } of markers.values()) {
+      const el = m.getElement();
+      if (!el) continue;
+      el.classList.toggle('visited', !!state.visited[loc.id]);
+      el.classList.toggle('has-tasks', taskLocs.has(loc.id));
+      el.classList.toggle('is-waypoint', run?.waypointId === loc.id);
+      m.setZIndexOffset(run?.waypointId === loc.id ? 900 : taskLocs.has(loc.id) ? 100 : 0);
     }
-    regionLayer.querySelectorAll('.region-shape').forEach((p) => {
-      p.classList.toggle('active', run?.regionId === p.dataset.region);
-    });
-    drawWaypoint(run);
-  }
+    for (const { r, m } of regionMarkers) m.getElement()?.classList.toggle('active', run?.regionId === r.id);
 
-  let drawnRunId = null;
-  function drawWaypoint(run) {
-    if (!run) {
-      routeLayer.replaceChildren();
-      waypointLayer.replaceChildren();
-      drawnRunId = null;
-      return;
-    }
-    if (drawnRunId === run.id + run.waypointId) return;
-    drawnRunId = run.id + run.waypointId;
-    routeLayer.replaceChildren();
-    waypointLayer.replaceChildren();
+    runLayer.clearLayers();
+    waypointMarker = null;
+    if (!run) return;
     const to = data.locations.find((l) => l.id === run.waypointId);
     if (!to) return;
     const from = run.fromId && data.locations.find((l) => l.id === run.fromId);
-    // Task anchors (objectives with a fixed location) get small diamonds.
+    if (from && from.id !== to.id) {
+      L.polyline(arc(ll(from.x, from.y), ll(to.x, to.y)), { className: 'route-line', interactive: false }).addTo(runLayer);
+      L.circleMarker(ll(from.x, from.y), { radius: 5, className: 'route-from', interactive: false }).addTo(runLayer);
+    }
     for (const it of run.items) {
+      if (it.type === 'marker') {
+        const r = rowsById.get(it.markerId);
+        if (!r) continue;
+        L.marker(r.ll, {
+          icon: L.divIcon({ className: `anchor anchor-marker ${it.checked ? 'checked' : ''}`, html: `<span class="poi-icon" style="--pc:${CATS[r.cat].color}">${glyphSVG(r.cat)}</span>`, iconSize: null }),
+          title: r.name || r.type, keyboard: false, zIndexOffset: 800,
+        }).on('click', () => onSelect?.({ type: 'marker', marker: r })).addTo(runLayer);
+        continue;
+      }
       const t = it.taskId && data.tasks.find((x) => x.id === it.taskId);
       const l = t?.locationId && data.locations.find((x) => x.id === t.locationId);
       if (!l || l.id === to.id) continue;
-      const g = el('g', { class: 'objective-anchor', 'data-anchor': 1, 'data-x': l.x * S, 'data-y': l.y * S }, waypointLayer);
-      el('rect', { x: -6, y: -6, width: 12, height: 12, transform: 'rotate(45)' }, g);
+      L.marker(ll(l.x, l.y), {
+        icon: L.divIcon({ className: `anchor ${it.checked ? 'checked' : ''}`, html: '<i></i>', iconSize: null }),
+        title: t.title, keyboard: false, zIndexOffset: 800,
+      }).on('click', () => onSelect?.({ type: 'location', location: l })).addTo(runLayer);
     }
-    if (from && from.id !== to.id) {
-      const mx = (from.x + to.x) / 2 * S, my = (from.y + to.y) / 2 * S;
-      const dx = (to.x - from.x) * S, dy = (to.y - from.y) * S;
-      const cx = mx - dy * 0.18, cy = my + dx * 0.18;
-      el('path', {
-        d: `M${from.x * S},${from.y * S} Q${cx},${cy} ${to.x * S},${to.y * S}`,
-        class: 'route-line',
-      }, routeLayer);
-    }
-    const g = el('g', { class: 'waypoint', 'data-anchor': 1, 'data-x': to.x * S, 'data-y': to.y * S }, waypointLayer);
-    el('circle', { r: 26, class: 'waypoint-pulse' }, g);
-    el('circle', { r: 26, class: 'waypoint-pulse delay' }, g);
-    el('path', { d: 'M0,-30 C-14,-30 -20,-18 -20,-11 C-20,2 0,14 0,14 C0,14 20,2 20,-11 C20,-18 14,-30 0,-30Z', class: 'waypoint-pin', filter: 'url(#glow)' }, g);
-    el('circle', { cy: -12, r: 6.5, class: 'waypoint-core' }, g);
-    apply();
+    waypointMarker = L.marker(ll(to.x, to.y), {
+      icon: L.divIcon({
+        className: 'waypoint',
+        html: '<span class="wp-pulse"></span><span class="wp-pulse delay"></span><svg class="wp-pin" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 2C10 2 3 9.5 3 19c0 13 17 31 17 31s17-18 17-31C37 9.5 30 2 20 2z"/><circle cx="20" cy="19" r="7"/></svg>',
+        iconSize: null,
+      }),
+      title: `Waypoint: ${to.name}`, keyboard: false, zIndexOffset: 1000,
+    }).on('click', () => onSelect?.({ type: 'location', location: to })).addTo(runLayer);
   }
 
-  function focusRun(run) {
-    const to = data.locations.find((l) => l.id === run.waypointId);
-    if (to) flyTo(to.x * S, to.y * S, 3.2, 1400);
+  // ---------- camera ----------
+  const pad = () => ({
+    paddingTopLeft: L.point(insets.left + 24, insets.top + 24),
+    paddingBottomRight: L.point(insets.right + 24, insets.bottom + 24),
+  });
+  // Centre a point in the visible part of the map (the area not covered by the drawer/panel).
+  function centerOn(latlng, zoom, animate = true) {
+    const z = zoom ?? map.getZoom();
+    const offset = L.point((insets.right - insets.left) / 2, (insets.bottom - insets.top) / 2);
+    const target = map.unproject(map.project(latlng, z).add(offset), z);
+    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) map.flyTo(target, z, { duration: 0.6 });
+    else map.setView(target, z, { animate: false });
+  }
+  function fitWorld(animate = false) {
+    map.fitBounds(world, { ...pad(), animate });
   }
 
-  function focusLocation(loc, z = 3.5) { flyTo(loc.x * S, loc.y * S, Math.max(cam.z, z)); }
+  // Zoom at which the whole island fits the map container; stable while the drawer moves.
+  let baseZ = null;
+  function baseZoom() {
+    if (baseZ == null) { const sz = map.getSize(); if (sz.x && sz.y) baseZ = map.getBoundsZoom(world, false); }
+    return baseZ ?? 1.5;
+  }
+  function overviewZoom() { return map.getBoundsZoom(world, false, L.point(insets.left + insets.right + 48, insets.top + insets.bottom + 48)); }
+
+  map.on('click', (e) => onMapTap?.(e));
+
+  // Size is 0 until layout settles; fit once it isn't.
+  const ro = new ResizeObserver(() => {
+    const first = !map._loaded;
+    map.invalidateSize({ pan: false });
+    baseZ = null; zoomClass();
+    if (first && container.clientWidth > 0) fitWorld(false);
+    map.setMinZoom(Math.max(0, Math.floor((overviewZoom() - 0.5) * 4) / 4));
+  });
+  ro.observe(container);
+  if (container.clientWidth > 0) fitWorld(false);
+  zoomClass();
 
   return {
+    leaflet: map,
     renderState,
-    focusRun,
-    focusLocation,
-    zoomIn: () => zoomAt(size.w / 2, size.h / 2, 1.5),
-    zoomOut: () => zoomAt(size.w / 2, size.h / 2, 1 / 1.5),
-    reset: () => flyTo(W / 2, H / 2, 1),
+    focusRun(run) {
+      const to = data.locations.find((l) => l.id === run?.waypointId);
+      if (!to) return;
+      const pts = [ll(to.x, to.y)];
+      for (const it of run.items) {
+        if (it.type === 'marker') { const r = rowsById.get(it.markerId); if (r) pts.push(r.ll); continue; }
+        const t = it.taskId && data.tasks.find((x) => x.id === it.taskId);
+        const l = t?.locationId && data.locations.find((x) => x.id === t.locationId);
+        if (l) pts.push(ll(l.x, l.y));
+      }
+      if (pts.length === 1) return centerOn(pts[0], Math.max(map.getZoom(), 4));
+      const b = L.latLngBounds(pts);
+      map.flyToBounds(b, { ...pad(), maxZoom: 4.5, duration: 0.7 });
+    },
+    focusLocation(loc) { centerOn(ll(loc.x, loc.y), Math.max(map.getZoom(), 4.25)); },
+    focusPoint(x, y) { centerOn(ll(x, y), Math.max(map.getZoom(), 4.5)); },
+    // Pan just enough that a point isn't hidden under the drawer, card or panel.
+    ensureVisible(x, y) {
+      const p = map.latLngToContainerPoint(ll(x, y)), size = map.getSize(), m = 40;
+      const box = { l: insets.left + m, t: insets.top + m, r: size.x - insets.right - m, b: size.y - insets.bottom - m };
+      if (box.r <= box.l || box.b <= box.t) return;
+      const dx = p.x < box.l ? p.x - box.l : p.x > box.r ? p.x - box.r : 0;
+      const dy = p.y < box.t ? p.y - box.t : p.y > box.b ? p.y - box.b : 0;
+      if (dx || dy) map.panBy([dx, dy], { duration: 0.35 });
+    },
+    zoomIn() { map.zoomIn(0.75); },
+    zoomOut() { map.zoomOut(0.75); },
+    reset() { map.flyToBounds(world, { ...pad(), duration: 0.6 }); },
+    setInsets(next) { Object.assign(insets, next); },
+    loadMarkers(data) {
+      rows = data.map(([id, cat, x, y, name, type, desc, area, ultimate]) => ({ id, cat, x, y, name, type, desc, area, ultimate, ll: ll(x, y) }))
+        .filter((r) => CATS[r.cat]);
+      rowsById.clear();
+      for (const r of rows) rowsById.set(r.id, r);
+      for (const k of Object.keys(catCount)) delete catCount[k];
+      for (const r of rows) catCount[r.cat] = (catCount[r.cat] || 0) + 1;
+      syncMarkers();
+    },
+    setFound(next) {
+      found = next || {};
+      for (const [id, m] of shown) m.getElement()?.classList.toggle('found', !!found[id]);
+      if (hideFound) syncMarkers();
+    },
+    setHideFound(v) { hideFound = !!v; syncMarkers(); },
+    categories() {
+      return Object.entries(CATS).map(([id, c]) => ({
+        id, ...c, on: on.has(id), count: catCount[id] || 0,
+        done: c.track ? rows.filter((r) => r.cat === id && found[r.id]).length : 0,
+        minZoom: minZoomFor(id),
+      }));
+    },
+    setCategory(id, value) {
+      if (value) on.add(id); else on.delete(id);
+      try { localStorage.setItem(LAYERS_KEY, JSON.stringify([...on])); } catch {}
+      syncMarkers();
+      return value && map.getZoom() < minZoomFor(id) ? 'zoom' : 'ok';
+    },
+    showOnly(id) {
+      // Make sure a marker's category is visible (used when jumping to a marker from a list).
+      if (!on.has(id)) { on.add(id); try { localStorage.setItem(LAYERS_KEY, JSON.stringify([...on])); } catch {} }
+      syncMarkers();
+    },
   };
-}
-
-function centroid(poly) {
-  let x = 0, y = 0;
-  for (const [px, py] of poly) { x += px; y += py; }
-  return [x / poly.length, y / poly.length];
 }

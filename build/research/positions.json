@@ -1,0 +1,778 @@
+[
+ {
+  "id": "lake_tallaloko",
+  "gx": -1718,
+  "gy": 7122,
+  "method": "gtadb-name",
+  "gtadbId": "L2490",
+  "evidence": "GTADB 'Lake Tallaloko' (tagged unconfirmed) at lake centre on tiles; resort L5380 on W shore as described; OG landmark-056 [-1622,7035] agrees",
+  "confidence": "high"
+ },
+ {
+  "id": "dawson_dam",
+  "gx": -2878,
+  "gy": 6824,
+  "method": "gtadb-name",
+  "gtadbId": "L1563",
+  "evidence": "GTADB 'Dawson Dam' (RL Tallulah Falls Dam) at N end of 'Kalaga Reservoir' L2489; tiles show dam/reservoir",
+  "confidence": "high"
+ },
+ {
+  "id": "macalister_gold_mine",
+  "gx": -3877,
+  "gy": 7918,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) card-119 'In the building at the gold mine' [-3877,7918]; 'Macalister Gold Mine Stunt Jump' [-3853,7952] 40 m away; buildings visible on tiles; OG landmark-064 [-4103,7805] is 250 m W",
+  "confidence": "medium"
+ },
+ {
+  "id": "featherstone_islands",
+  "gx": -5240,
+  "gy": 7810,
+  "method": "web-description",
+  "evidence": "Centre of main island of offshore group on GTADB tiles; Wreck of the Meerwunder (L4452) on its N shore and Open GTA 6 Map (CC BY 4.0) rocket-launcher note 'at the shipwreck in the Featherstone Islands'; C0-B8 debris/fairing WAiNK on the group",
+  "confidence": "medium"
+ },
+ {
+  "id": "hoffman_observatory",
+  "gx": -4426,
+  "gy": 5357,
+  "method": "gtadb-name",
+  "gtadbId": "L833",
+  "evidence": "GTADB 'Hoffman Observatory' (unconfirmed tag); Open GTA 6 Map (CC BY 4.0) WAiNK [-4426,5360] and GTAVIMap via gta6-leonida-data [-4426,5358] agree",
+  "confidence": "high"
+ },
+ {
+  "id": "farmer_scrumpy_orchard",
+  "gx": -5830,
+  "gy": 5270,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK landmark 'Farmer Scrumpy's Apple Orchard' [-5830,5270]; GTAVIMap via gta6-leonida-data [-5835,5293]; GTADB L3815 'Red Apple Orchard' [-5831,5269]",
+  "confidence": "high"
+ },
+ {
+  "id": "monument_leonidan_supremacy",
+  "gx": -5869,
+  "gy": 5539,
+  "method": "gtadb-name",
+  "gtadbId": "L3754",
+  "evidence": "GTADB 'The Monument of Leonidan Supremacy' (#sculpture); Open GTA 6 Map (CC BY 4.0)/GTAVIMap via gta6-leonida-data WAiNK within 15 m",
+  "confidence": "high"
+ },
+ {
+  "id": "lovers_lookout",
+  "gx": -4995,
+  "gy": 5965,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK curiosity 'Lovers Lookout' [-4995,5965]; GTAVIMap via gta6-leonida-data [-4990,5964]",
+  "confidence": "high"
+ },
+ {
+  "id": "lawton_paper_mill",
+  "gx": -4074,
+  "gy": 7392,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Lawton Co. Paper Mill' [-4074,7392]; GTAVIMap via gta6-leonida-data [-4078,7394]; OG Water Wheel meditation 'next to the ruins of the Lawton Co. Paper Mill in south Moreau' [-4064,7410]",
+  "confidence": "high"
+ },
+ {
+  "id": "bonanza_giant",
+  "gx": -4131,
+  "gy": 8141,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Bonanza Giant' [-4131,8141]; GTAVIMap via gta6-leonida-data [-4123,8147]",
+  "confidence": "high"
+ },
+ {
+  "id": "kalaga_lookout",
+  "gx": -4102,
+  "gy": 6426,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Kalaga Lookout' [-4102,6426]; GTAVIMap via gta6-leonida-data [-4110,6433]. Note: ~1.3 km W of Dawson Dam, so app text 'above Dawson Dam' may be off (allthings.how lists its area as Dawson Dam; gtaboss says near Taco Bomb, West Kalaga)",
+  "confidence": "medium"
+ },
+ {
+  "id": "tallaloko_waterfall",
+  "gx": -2254,
+  "gy": 7647,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) meditation-008 'Waterfall Meditation: NW of Tallaloko, on a river overlooking a waterfall' [-2254,7647]; GTADB L5222 'Waterfall' [-2300,7626]; matches allthings.how description",
+  "confidence": "high"
+ },
+ {
+  "id": "grayson_assembly",
+  "gx": -5504,
+  "gy": 6877,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Grayson Assembly' [-5504,6877]; GTAVIMap via gta6-leonida-data [-5497,6894]; GTADB L3808 'Abandoned Church, Grayson' (#landmark) [-5509,6867]",
+  "confidence": "high"
+ },
+ {
+  "id": "chariot_to_valhalla",
+  "gx": -4845,
+  "gy": 7062,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK sculpture 'Chariot to Valhalla' [-4845,7062] ('left side of the road'); GTAVIMap via gta6-leonida-data [-4839,7055]",
+  "confidence": "high"
+ },
+ {
+  "id": "junkyard_trex",
+  "gx": -2653,
+  "gy": 7542,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK sculpture 'Junkyard T-Rex' [-2653,7542]; GTAVIMap via gta6-leonida-data [-2658,7541]; Spanish guide (vandal) puts it NE of Dawson Dam - consistent",
+  "confidence": "high"
+ },
+ {
+  "id": "fossilized_prints",
+  "gx": -4390,
+  "gy": 7379,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK curiosity 'Fossilized Prints' [-4390,7379]; GTAVIMap via gta6-leonida-data [-4388,7376]",
+  "confidence": "high"
+ },
+ {
+  "id": "crude_islands",
+  "gx": -8460,
+  "gy": 2210,
+  "method": "gtadb-name",
+  "gtadbId": "L2852",
+  "evidence": "GTADB 'Crude Islands' (unconfirmed tag; RL Snake Key); Open GTA 6 Map (CC BY 4.0) SCOOP 'yellow ship, Crude Islands' [-8433,2038]; hovercraft crash WAiNK [-9120,1795] on nearby sandbars",
+  "confidence": "high"
+ },
+ {
+  "id": "gellhorn_fun_fair",
+  "gx": -6531,
+  "gy": 3235,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Gellhorn Fun Fair' [-6531,3235]; GTAVIMap via gta6-leonida-data [-6528,3233]; GTADB L285 #landmark same spot; Ferris Wheel WAiNK [-6557,3198]",
+  "confidence": "high"
+ },
+ {
+  "id": "delights_cabaret",
+  "gx": -6373,
+  "gy": 3577,
+  "method": "gtadb-name",
+  "gtadbId": "L629",
+  "evidence": "GTADB 'Delights, I-404, Port Gellhorn' (#stripclub); Open GTA 6 Map (CC BY 4.0) nightclub-002 [-6374,3581]; GTAVIMap via gta6-leonida-data 'Delights Cabaret' [-6362,3589]",
+  "confidence": "high"
+ },
+ {
+  "id": "kingpin_bowling",
+  "gx": -6387,
+  "gy": 3216,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) gang-operation-004 'Kingpin Bowling' [-6387,3216]; GTAVIMap via gta6-leonida-data [-6388,3216]",
+  "confidence": "high"
+ },
+ {
+  "id": "henderson_medical",
+  "method": "unresolved",
+  "evidence": "No positioned source found (GTADB, Open GTA 6 Map, GTAVIMap); allthings.how only says 'beside the main road through Port Gellhorn'"
+ },
+ {
+  "id": "circles_of_hell_house",
+  "gx": -6337,
+  "gy": 4373,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) side-mission-039 'Defeat Satan (Circles of Hell house)' [-6337,4373] + magazine 'just behind the garage' [-6342,4368]; gtaboss: 'north Port Gellhorn, just north of the Kolt & Associates stash house' (Kolt robbery spot [-6362,4323])",
+  "confidence": "high"
+ },
+ {
+  "id": "gellhorn_ufo",
+  "gx": -5689,
+  "gy": 4205,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) random-event-815 'UFO Abduction (abandoned car)' [-5689,4205] (alt spot entry says 'if it does not trigger in the Gellhorn area'); guides: road NW of Starlet Motel (finalboss: Butternut Rd). Other UFO events exist (Selkie Hole [-4487,2605])",
+  "confidence": "medium"
+ },
+ {
+  "id": "scattered_pines",
+  "method": "unresolved",
+  "evidence": "Name not found in any dataset or web source. Candidates: GTADB L1062 'Trailer Park' [-6799,3947]; Kolt drug-spot robbery tip [-6362,4323]"
+ },
+ {
+  "id": "rodgers_ranch",
+  "gx": -5965,
+  "gy": 4550,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) range 'Rodgers Ranch & Shooting Range' [-5965,4550] (6 sub-ranges around); GTAVIMap via gta6-leonida-data [-5968,4545]",
+  "confidence": "high"
+ },
+ {
+  "id": "gellhorn_raceway",
+  "gx": -6752,
+  "gy": 2298,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) landmark-004 'Gellhorn International Raceway' [-6752,2298]; race starts [-6730,2340]; GTADB 'Gellhorn International Raceway' turn labels (63) around it",
+  "confidence": "high"
+ },
+ {
+  "id": "capri_pier",
+  "gx": -7184,
+  "gy": -157,
+  "method": "gtadb-name",
+  "gtadbId": "L1728",
+  "evidence": "GTADB 'Pier, Capri' (RL Naples Pier); tiles show long pier off Capri's beach",
+  "confidence": "high"
+ },
+ {
+  "id": "belpoint_lighthouse",
+  "gx": -7977,
+  "gy": -501,
+  "method": "gtadb-name",
+  "gtadbId": "L1067",
+  "evidence": "GTADB 'Belpoint Lighthouse' (RL Sanibel Lighthouse); Open GTA 6 Map (CC BY 4.0)/GTAVIMap via gta6-leonida-data WAiNK within 5 m",
+  "confidence": "high"
+ },
+ {
+  "id": "draper_bay",
+  "gx": -6938,
+  "gy": 4476,
+  "method": "web-description",
+  "evidence": "gta.wiki (search snippet): Draper Bay is Port Gellhorn's main bay with Draper Island across the water (Bocamar Bridge); GTADB labels that water 'Bocamar Bay' (L2620) - name conflict",
+  "confidence": "low"
+ },
+ {
+  "id": "frogswater",
+  "gx": -4690,
+  "gy": 3900,
+  "method": "web-description",
+  "evidence": "Mean of places described as in Frogswater: Dino Golf [-4512,3830], Howe Dairy [-5046,3386], Walker Farm [-4714,4150], McKittrick farm [-4038,4064], Picador farm [-5158,4094] (Open GTA 6 Map); rural, no clear town centre",
+  "confidence": "low"
+ },
+ {
+  "id": "allied_crystal_refinery",
+  "gx": -3024,
+  "gy": 3354,
+  "method": "gtadb-name",
+  "gtadbId": "L399",
+  "evidence": "GTADB 'Sugar Mill, Allied Crystal, Ambrosia' with RL US Sugar Mill, Clewiston (the stated analogue); 'Allied Crystal' district centroid [-2883,3651]",
+  "confidence": "high"
+ },
+ {
+  "id": "thirsty_wolf",
+  "gx": -2025,
+  "gy": 3904,
+  "method": "gtadb-name",
+  "gtadbId": "L2938",
+  "evidence": "GTADB 'The Thirsty Wolf, Ambrosia'; GTAVIMap via gta6-leonida-data [-2023,3900]; Open GTA 6 Map (CC BY 4.0) pool/QR code inside",
+  "confidence": "high"
+ },
+ {
+  "id": "old_goliath",
+  "gx": -3360,
+  "gy": 4243,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Old Goliath' [-3360,4243]; GTAVIMap via gta6-leonida-data [-3365,4244]",
+  "confidence": "high"
+ },
+ {
+  "id": "ambrosia_raceway",
+  "gx": -2978,
+  "gy": 4645,
+  "method": "gtadb-name",
+  "gtadbId": "L590",
+  "evidence": "GTADB 'Ambrosia Raceway Park' (#racetrack, unconfirmed tag); Open GTA 6 Map (CC BY 4.0) race starts [-2973,4672]/[-2896,4829]",
+  "confidence": "high"
+ },
+ {
+  "id": "howe_dairy_big_udder",
+  "gx": -5046,
+  "gy": 3386,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Howe Dairy Farm's Big Udder' [-5046,3386]; GTAVIMap via gta6-leonida-data [-5047,3387]",
+  "confidence": "high"
+ },
+ {
+  "id": "dino_golf",
+  "gx": -4512,
+  "gy": 3830,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Dino Golf' [-4512,3830] + mini golf [-4496,3837]; GTAVIMap via gta6-leonida-data [-4510,3830]",
+  "confidence": "high"
+ },
+ {
+  "id": "walker_farm",
+  "gx": -4714,
+  "gy": 4150,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) gang-operation-033 'Criminals: Walker Farm' [-4714,4150]; GTAVIMap via gta6-leonida-data [-4717,4152]",
+  "confidence": "high"
+ },
+ {
+  "id": "spaceship_house",
+  "gx": -3194,
+  "gy": 4074,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Spaceship House' (Ambrosia) [-3194,4074]; GTAVIMap via gta6-leonida-data [-3197,4074]; (GTADB L631 in Grayson is tagged //fixme)",
+  "confidence": "high"
+ },
+ {
+  "id": "tuckers_citrus_tower",
+  "gx": -3913,
+  "gy": 2964,
+  "method": "gtadb-name",
+  "gtadbId": "L402",
+  "evidence": "GTADB 'Tucker's Tower' (tags demolished/unconfirmed); Open GTA 6 Map (CC BY 4.0) WAiNK [-3910,2966] and GTAVIMap via gta6-leonida-data [-3914,2967] agree",
+  "confidence": "high"
+ },
+ {
+  "id": "little_hardin_island",
+  "gx": 420,
+  "gy": 5960,
+  "method": "web-description",
+  "evidence": "Centre of the barrier island on GTADB tiles; St. Lucia Lighthouse L3422 [664,6331] and OG cocaine flamingo 'Little Hardin Island' [643,6122] lie on it",
+  "confidence": "medium"
+ },
+ {
+  "id": "richard_barebone_sp",
+  "gx": -100,
+  "gy": 5941,
+  "method": "gtadb-name",
+  "gtadbId": "L2499",
+  "evidence": "GTADB 'Richard Barebone State Park' (natural, unconfirmed; RL Black Rock Beach); 'Richard Barebone Overpass' stunt jumps ~400 m W",
+  "confidence": "medium"
+ },
+ {
+  "id": "sharktooth_island",
+  "gx": 156,
+  "gy": 5290,
+  "method": "gtadb-name",
+  "gtadbId": "L3749",
+  "evidence": "GTADB 'Sharktooth Island'; 'Presidential Bunker' L445 [132,5297]; Open GTA 6 Map (CC BY 4.0) bunker easter egg [134,5307]",
+  "confidence": "high"
+ },
+ {
+  "id": "st_lucia_lighthouse",
+  "gx": 664,
+  "gy": 6331,
+  "method": "gtadb-name",
+  "gtadbId": "L3422",
+  "evidence": "GTADB 'St. Lucia Lighthouse, Little Hardin Island' (unconfirmed tag); Open GTA 6 Map (CC BY 4.0) WAiNK [672,6333]",
+  "confidence": "high"
+ },
+ {
+  "id": "barbie_house",
+  "gx": 841,
+  "gy": 3513,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) easter-egg-243 'Flamingo House: a pink house with flamingo statues and a pink car' [841,3513]; allthings.how: island directly N of Flamingo Island, E of Flamingo Pkwy, just below a courtyard mansion - matches tiles",
+  "confidence": "medium"
+ },
+ {
+  "id": "evergreen_mall",
+  "gx": -333,
+  "gy": 4052,
+  "method": "gtadb-name",
+  "gtadbId": "L163",
+  "evidence": "GTADB 'Evergreen Mall, Waning Sands' (RL Orlando Vineland Premium Outlets); mall sign L549 [-557,4070]",
+  "confidence": "high"
+ },
+ {
+  "id": "waning_sands_motocross",
+  "gx": -360,
+  "gy": 5000,
+  "method": "web-description",
+  "evidence": "Track centre on tiles; Open GTA 6 Map (CC BY 4.0) race 'Waning Sands - Motocross Stunt Run' start [-426,5037]; OG Sanchez 'at a motocross track in Waning Sands' [-413,5017]",
+  "confidence": "high"
+ },
+ {
+  "id": "mother_rushwood",
+  "gx": -944,
+  "gy": 6851,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Mother Rushwood' [-944,6851]; GTAVIMap via gta6-leonida-data [-949,6850]; ~190 m S of GTADB 'Port, Millport'",
+  "confidence": "high"
+ },
+ {
+  "id": "millport_port",
+  "gx": -788,
+  "gy": 6949,
+  "method": "gtadb-name",
+  "gtadbId": "L1984",
+  "evidence": "GTADB 'Port, Millport' (industrial, unconfirmed); on Millport Basin (L3437); Mother Rushwood roundabout just S",
+  "confidence": "medium"
+ },
+ {
+  "id": "mount_hailes_cc",
+  "gx": -1127,
+  "gy": 5280,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) golf-003 'Mount Hailes Country Club' [-1117,5286]; GTAVIMap via gta6-leonida-data 'Mount Hailes Golf Course' [-1137,5274]",
+  "confidence": "high"
+ },
+ {
+  "id": "belville_topiary",
+  "gx": -1104,
+  "gy": 2634,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Belville Topiary' [-1104,2634]; GTAVIMap via gta6-leonida-data [-1109,2633]",
+  "confidence": "high"
+ },
+ {
+  "id": "jack_of_hearts",
+  "gx": -684,
+  "gy": 1200,
+  "method": "gtadb-name",
+  "gtadbId": "L172",
+  "evidence": "GTADB 'Jack of Hearts, Miramar Dr, Crosstown' (#stripclub); GTAVIMap via gta6-leonida-data [-677,1232]",
+  "confidence": "high"
+ },
+ {
+  "id": "wildland_zoo",
+  "gx": 265,
+  "gy": 474,
+  "method": "gtadb-name",
+  "gtadbId": "L628",
+  "evidence": "GTADB L628 (unnamed) whose RL address is Jungle Island (Watson Island = Waxman Island); Open GTA 6 Map (CC BY 4.0) landmark-042 'Wildland Zoo' [243,458]; local RL fit gives [322,429]",
+  "confidence": "high"
+ },
+ {
+  "id": "courtland_park",
+  "gx": -318,
+  "gy": -1867,
+  "method": "gtadb-name",
+  "gtadbId": "L127",
+  "evidence": "GTADB 'Courtland Park Tennis Complex, Catalan Key'; Open GTA 6 Map (CC BY 4.0) WAiNK 'Courtland Park Stadium' [-256,-1917]",
+  "confidence": "high"
+ },
+ {
+  "id": "peacock_bay_metro",
+  "gx": -1253,
+  "gy": -1506,
+  "method": "gtadb-name",
+  "gtadbId": "L3145",
+  "evidence": "GTADB 'Metro Station, Peacock Bay' (#metro); VCPD L1954 94 m N as described",
+  "confidence": "high"
+ },
+ {
+  "id": "vcpd_peacock_bay",
+  "gx": -1253,
+  "gy": -1412,
+  "method": "gtadb-name",
+  "gtadbId": "L1954",
+  "evidence": "GTADB 'Vice City Police Department' (#police), 94 m from Peacock Bay metro L3145",
+  "confidence": "high"
+ },
+ {
+  "id": "brooks_healthcare",
+  "gx": -1709,
+  "gy": -2285,
+  "method": "gtadb-name",
+  "gtadbId": "L1587",
+  "evidence": "GTADB 'Brooks Health Care, Southside' (#hospital); Open GTA 6 Map (CC BY 4.0) hospital-002 [-1718,-2288]",
+  "confidence": "high"
+ },
+ {
+  "id": "y_hotel",
+  "gx": 1992,
+  "gy": 1583,
+  "method": "gtadb-name",
+  "gtadbId": "L6275",
+  "evidence": "GTADB 'Y Hotel Indoor Bar' (+ outdoor bar, fitness club, tennis in 'Y Vice Beach'); Open GTA 6 Map (CC BY 4.0) landmark 'Y Vice City Hotel' [1958,1590]",
+  "confidence": "high"
+ },
+ {
+  "id": "ocean_beach_south_park",
+  "gx": 1680,
+  "gy": -360,
+  "method": "web-description",
+  "evidence": "Park polygon centre on tiles at Ocean Beach's S tip by the port cranes; Open GTA 6 Map (CC BY 4.0)/GTAVIMap via gta6-leonida-data WAiNK 'Large Lure' sculpture [1574,-320] inside; RL local fit of South Pointe Park gives [1762,-442] (8 pts, RMS 38 m)",
+  "confidence": "high"
+ },
+ {
+  "id": "catalan_blvd_garden",
+  "gx": -211,
+  "gy": 1643,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK sculpture 'Catalan Blvd Garden' [-211,1643] ('near the shore'); GTAVIMap via gta6-leonida-data [-211,1640]",
+  "confidence": "high"
+ },
+ {
+  "id": "colossus",
+  "gx": -1158,
+  "gy": -1920,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Colossus' [-1158,-1920]; GTAVIMap via gta6-leonida-data [-1165,-1914]",
+  "confidence": "high"
+ },
+ {
+  "id": "leonida_snow",
+  "gx": -374,
+  "gy": -387,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Leonida Snow' [-374,-387]; GTAVIMap via gta6-leonida-data [-380,-388]",
+  "confidence": "high"
+ },
+ {
+  "id": "downtown_periscope",
+  "gx": -326,
+  "gy": -326,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Downtown Periscope' [-326,-326]; GTAVIMap via gta6-leonida-data [-332,-327]",
+  "confidence": "high"
+ },
+ {
+  "id": "iaa_friends_of_freedom",
+  "gx": -355,
+  "gy": -77,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'IAA's Friends of Freedom' [-355,-77]; GTAVIMap via gta6-leonida-data [-371,-84]",
+  "confidence": "high"
+ },
+ {
+  "id": "vespucci_mansion",
+  "gx": 496,
+  "gy": 1213,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) gang-operation-036 'Criminals: Vespucci Mansion' [496,1213]; GTAVIMap via gta6-leonida-data [489,1213]",
+  "confidence": "high"
+ },
+ {
+  "id": "casa_guardia",
+  "gx": -1130,
+  "gy": 387,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) gang-operation 'Casa Guardia' [-1130,387]; GTAVIMap via gta6-leonida-data [-1134,389]",
+  "confidence": "high"
+ },
+ {
+  "id": "la_perle_docks",
+  "gx": -1030,
+  "gy": 1639,
+  "method": "web-description",
+  "evidence": "GTADB L1595 (unnamed, unconfirmed, La Perle) with RL 'Dock & Marine Construction' sits on the La Perle riverbank where tiles show piers; no named source",
+  "confidence": "low"
+ },
+ {
+  "id": "sound4sound",
+  "gx": -390,
+  "gy": 1920,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) gang-operation 'Sound4Sound Studio' [-390,1920]; GTAVIMap via gta6-leonida-data [-398,1923]",
+  "confidence": "high"
+ },
+ {
+  "id": "griffin_range",
+  "gx": -2317,
+  "gy": 1248,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) range 'Griffin Shooting Range' [-2317,1248]; GTAVIMap via gta6-leonida-data [-2321,1246]",
+  "confidence": "high"
+ },
+ {
+  "id": "rialto_causeway",
+  "gx": 824,
+  "gy": 1322,
+  "method": "gtadb-area",
+  "evidence": "Median of 7 GTADB entries on 'Rialto Cswy' (Casanova Island); Open GTA 6 Map (CC BY 4.0) 'Rialto Cswy' bus stops M-T run [237,1158]..[1475,1514]",
+  "confidence": "medium"
+ },
+ {
+  "id": "dalton_ferry",
+  "gx": 669,
+  "gy": 13,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) public-transport-045 'Waxman Island' ferry terminal [669,13]; Dalton Island Ferry Terminal is at [1827,-922]",
+  "confidence": "medium"
+ },
+ {
+  "id": "merlins_palace",
+  "gx": -2447,
+  "gy": 385,
+  "method": "gtadb-name",
+  "gtadbId": "L2754",
+  "evidence": "GTADB 'Merlin's Palace Casino, Balsero' (RL Casino Miami)",
+  "confidence": "high"
+ },
+ {
+  "id": "bluegrass_mast",
+  "gx": -2550,
+  "gy": -2335,
+  "method": "gtadb-name",
+  "gtadbId": "L264",
+  "evidence": "GTADB 'Radio Mast, Bluegrass'; Open GTA 6 Map (CC BY 4.0) 'Bluegrass Antenna Mast Base Jump' [-2547,-2333]",
+  "confidence": "high"
+ },
+ {
+  "id": "grassrivers_wetlands",
+  "gx": -3299,
+  "gy": -4301,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) landmark-019 'Grassrivers: the wild heart of Leonida, a vast swamp' [-3299,-4301]; region-scale feature, point is nominal",
+  "confidence": "low"
+ },
+ {
+  "id": "pelican_valley",
+  "gx": -3571,
+  "gy": -4080,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0)/GTAVIMap via gta6-leonida-data Gold Revolver 'in a wrecked cabin in the middle of the Pelican Valley swamp' [-3571,-4080]; between Manatee Motel, Sunrise RV Park and the research outpost",
+  "confidence": "medium"
+ },
+ {
+  "id": "breakwater_quarry",
+  "gx": -4030,
+  "gy": -970,
+  "method": "gtadb-area",
+  "evidence": "Median of quarry-tagged points: GTADB L5719 '?, Breakwater Quarry' [-4029,-751], Open GTA 6 Map (CC BY 4.0) 'Under the Bridge: Breakwater Quarry' [-4477,-1002], quarry tower loot boxes [-3750,-946], container [-4039,-1416]; Vice City Sign WAiNK [-3763,-461] at its NE edge",
+  "confidence": "medium"
+ },
+ {
+  "id": "pelican_valley_tower",
+  "gx": -3748,
+  "gy": -2714,
+  "method": "gtadb-name",
+  "gtadbId": "L609",
+  "evidence": "GTADB L609 (#landmark) with RL Shark Valley Observation Tower; Open GTA 6 Map (CC BY 4.0)/GTAVIMap via gta6-leonida-data WAiNK 'Pelican Valley Observation Tower' same spot",
+  "confidence": "high"
+ },
+ {
+  "id": "pelican_valley_outpost",
+  "gx": -3967,
+  "gy": -4100,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) 'Mutated Giant Crab (research lab)' [-3967,-4100]; GTAVIMap via gta6-leonida-data 'Giant Crab: Research Station' [-3974,-4097]; matches allthings.how (SW of Gullet Marsh L3447, Wetman Bay to SW)",
+  "confidence": "high"
+ },
+ {
+  "id": "manatee_motel",
+  "gx": -3011,
+  "gy": -4118,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) gang-operation-003 'Manatee Motel' [-3011,-4118]; GTAVIMap via gta6-leonida-data [-3017,-4114]",
+  "confidence": "high"
+ },
+ {
+  "id": "sunrise_rv_park",
+  "gx": -3495,
+  "gy": -4487,
+  "method": "gtadb-name",
+  "gtadbId": "L265",
+  "evidence": "GTADB 'Sunrise RV Park' (unconfirmed tag); Open GTA 6 Map (CC BY 4.0) gang op [-3478,-4490]",
+  "confidence": "high"
+ },
+ {
+  "id": "noflusher_homestead",
+  "gx": -4816,
+  "gy": -4246,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'NoFlusher Homestead' [-4816,-4246]; GTAVIMap via gta6-leonida-data [-4813,-4242]",
+  "confidence": "high"
+ },
+ {
+  "id": "camp_moonflower",
+  "gx": -4112,
+  "gy": 1878,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Camp Moonflower' [-4112,1878]; GTAVIMap via gta6-leonida-data [-4116,1879]; OG Worn Stone meditation 'at Camp Moonflower' [-4301,2060]. ~900 m N of Buckskin Swamp proper",
+  "confidence": "high"
+ },
+ {
+  "id": "goose_key",
+  "gx": -6957,
+  "gy": -6403,
+  "method": "gtadb-name",
+  "gtadbId": "L354",
+  "evidence": "GTADB 'Mile Zero Air Station, Goose Key' - the air station fills most of the island (tiles); island centre ~[-6900,-6500]",
+  "confidence": "high"
+ },
+ {
+  "id": "badger_rd_tower",
+  "gx": -2646,
+  "gy": -6035,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Badger R&D Tower' [-2646,-6035]; GTAVIMap via gta6-leonida-data [-2648,-6031]",
+  "confidence": "high"
+ },
+ {
+  "id": "plunge_masters",
+  "gx": -2918,
+  "gy": -6304,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Plunge Masters Deep Sea Chalet' [-2918,-6304] (scan at back of building); GTAVIMap via gta6-leonida-data 'Underwater Hotel' [-3006,-6281]",
+  "confidence": "high"
+ },
+ {
+  "id": "christmas_house",
+  "gx": -2774,
+  "gy": -6147,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Christmas House' (Key Lento) [-2774,-6147]; GTAVIMap via gta6-leonida-data [-2777,-6145]",
+  "confidence": "high"
+ },
+ {
+  "id": "wreck_ocio",
+  "gx": -494,
+  "gy": -5278,
+  "method": "web-description",
+  "evidence": "GTAVIMap via gta6-leonida-data underwater 'Nuestra Senora del Ocio' [-494,-5278] (game-file positions); allthings.how: open water east of Key Lento",
+  "confidence": "medium"
+ },
+ {
+  "id": "wreck_noche",
+  "gx": -2633,
+  "gy": -7159,
+  "method": "web-description",
+  "evidence": "GTAVIMap via gta6-leonida-data underwater/Kenton treasure 'Nuestra Senora de la Noche' [-2633,-7159]; allthings.how: south of Key Lento's SW tip",
+  "confidence": "medium"
+ },
+ {
+  "id": "wreck_etica_laxa",
+  "gx": -3246,
+  "gy": -7501,
+  "method": "web-description",
+  "evidence": "GTAVIMap via gta6-leonida-data 'Nuestra Senora de la Etica Laxa' [-3246,-7501]; allthings.how: further SW than la Noche toward the Leonida Straits - consistent",
+  "confidence": "medium"
+ },
+ {
+  "id": "riquezas_radome",
+  "gx": -8086,
+  "gy": -6806,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Riquezas Keys Radome' [-8086,-6806]; GTAVIMap via gta6-leonida-data [-8083,-6803]",
+  "confidence": "high"
+ },
+ {
+  "id": "bobcat_experimental_home",
+  "gx": -6544,
+  "gy": -2392,
+  "method": "gtadb-name",
+  "gtadbId": "L430",
+  "evidence": "GTADB 'Bobcat Key Experimental Home' (RL Cape Romano Dome House); Open GTA 6 Map (CC BY 4.0)/GTAVIMap via gta6-leonida-data WAiNK within 30 m",
+  "confidence": "high"
+ },
+ {
+  "id": "desert_island_piano",
+  "gx": -3866,
+  "gy": -5526,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Desert Island Piano' [-3866,-5526]; GTAVIMap via gta6-leonida-data [-3868,-5523]",
+  "confidence": "high"
+ },
+ {
+  "id": "triangler",
+  "gx": -1459,
+  "gy": -4691,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Triangler Sculpture' [-1459,-4691]; GTAVIMap via gta6-leonida-data 'TriAngler Sculpture' [-1450,-4717]",
+  "confidence": "high"
+ },
+ {
+  "id": "derelict_spy_vessel",
+  "gx": -5555,
+  "gy": -6720,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) WAiNK 'Derelict Spy Vessel' [-5555,-6720]; GTAVIMap via gta6-leonida-data [-5553,-6719]",
+  "confidence": "high"
+ },
+ {
+  "id": "sunbelt_hwy",
+  "gx": -3734,
+  "gy": -7018,
+  "method": "web-description",
+  "evidence": "Open GTA 6 Map (CC BY 4.0) landmark-041 'Seven Mile Bridge' [-3734,-7018] (the long Sunbelt Hwy bridge between Key Lento and the lower keys); highway is a line feature",
+  "confidence": "medium"
+ }
+]

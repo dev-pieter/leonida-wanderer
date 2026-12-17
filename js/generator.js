@@ -191,6 +191,35 @@ export function createGenerator(data) {
     };
   }
 
+  // ---------- nearby map markers (collectibles and activities) ----------
+  let markers = [];
+  const MARKER_RANGE = 1500 / (data.meta.world.metersPerUnit || 225); // ~1.5 km in app units
+  function setMarkers(list) { markers = list.filter((m) => m.track); }
+  function markerItem(m) {
+    return { key: `m:${m.id}`, type: 'marker', markerId: m.id, checked: false };
+  }
+  // Up to n un-ticked markers near the waypoint, from different categories, nearer ones likelier.
+  function pickMarkers(state, waypoint, n, exclude = new Set(), catsUsed = new Set()) {
+    const found = state.found || {};
+    const near = [];
+    for (const m of markers) {
+      if (found[m.id] || exclude.has(m.id)) continue;
+      const d = Math.hypot(m.x - waypoint.x, m.y - waypoint.y);
+      if (d <= MARKER_RANGE) near.push([m, d]);
+    }
+    const out = [];
+    const cats = new Set(catsUsed);
+    for (let i = 0; i < n; i++) {
+      const pool = near.filter(([m]) => !cats.has(m.cat) && !out.includes(m));
+      // Collectibles a bit more often than activities; random events and loot are filler.
+      const c = weightedPick(pool, ([m, d]) => (m.track === 'found' ? 1.4 : 1) * (['event', 'loot', 'vehicle', 'pickup'].includes(m.cat) ? 0.35 : 1) * (1.2 - d / MARKER_RANGE));
+      if (!c) break;
+      out.push(c[0]);
+      cats.add(c[0].cat);
+    }
+    return out;
+  }
+
   function generate(state, opts = {}) {
     const pool = eligibleTasks(state);
     const forcedTask = opts.taskId && taskById[opts.taskId];
@@ -215,7 +244,7 @@ export function createGenerator(data) {
       regionId: region.id,
       waypointId: waypoint.id,
       fromId: from,
-      items: [travelItem(waypoint), ...tasks.map(taskItem), ambientItem(region)],
+      items: [travelItem(waypoint), ...tasks.map(taskItem), ...pickMarkers(state, waypoint, state.settings.nearbyMarkers ?? 2).map(markerItem), ambientItem(region)],
     };
   }
 
@@ -231,6 +260,11 @@ export function createGenerator(data) {
       next = { ...item, modifier: pick(data.travelModifiers.filter((m) => m !== item.modifier)) };
     } else if (item.type === 'ambient') {
       next = ambientItem(region, run.items.filter((i) => i.type === 'ambient').map((i) => i.text));
+    } else if (item.type === 'marker') {
+      const used = new Set(run.items.filter((i) => i.markerId).map((i) => i.markerId));
+      const [m] = pickMarkers(state, waypoint, 1, used, new Set());
+      if (!m) return run;
+      next = markerItem(m);
     } else {
       const exclude = new Set(run.items.filter((i) => i.taskId).map((i) => i.taskId));
       const kinds = new Map();
@@ -259,5 +293,5 @@ export function createGenerator(data) {
     return { ...run, items };
   }
 
-  return { generate, reroll, addObjective, eligibleTasks, nextInQuestline };
+  return { generate, reroll, addObjective, eligibleTasks, nextInQuestline, setMarkers };
 }

@@ -111,15 +111,29 @@ if (gtadb) {
   const bad = pairs.filter((p) => !good.includes(p)).map((p) => `${p.id} (${err(p).toFixed(1)})`);
   if (bad.length) console.log('  far from our estimate (kept GTADB position):', bad.join(', '));
 }
+// Researched positions (build/research/positions.json) for places GTADB has no exact name for:
+// in GTADB game metres, found via fuzzy GTADB matches, area centroids, or a local fit from the
+// real-life place each one parodies. Low-confidence ones keep the "approximate" flag.
+const researched = new Map();
+if (gtadb && existsSync(join(here, 'research/positions.json'))) {
+  const { tx0, ty0, Z } = gtadb.tiles, k = 2 ** Z / 32, s = WORLD.metersPerUnit;
+  const ox = tx0 * 256 / k - 16384, oy = 16384 - ty0 * 256 / k;
+  for (const p of read('research/positions.json')) {
+    if (p.method === 'unresolved' || !Number.isFinite(p.gx) || !Number.isFinite(p.gy)) continue;
+    researched.set(p.id, { x: (p.gx - ox) / s, y: (oy - p.gy) / s, confidence: p.confidence, method: p.method });
+  }
+  console.log(`researched positions: ${researched.size}`);
+}
 const locations = loc.locations
   .filter((l) => regionIds.has(l.region))
   .map((l) => {
-    const m = matched.get(l.id);
+    const m = matched.get(l.id) || researched.get(l.id);
     const [x, y] = m ? [m.x, m.y] : placeFix(l.x, l.y);
+    const approx = !m || m.confidence === 'low';
     return {
       id: l.id, name: l.name, region: l.region, type: l.type,
       x: +(+x).toFixed(3), y: +(+y).toFixed(3), description: l.description,
-      ...(m ? {} : { approx: true }),
+      ...(approx ? { approx: true } : {}),
       ...(l.confidence === 'low' ? { confidence: 'low' } : {}),
     };
   });
@@ -352,7 +366,18 @@ const sources = [...new Set([...(loc.sources || []), ...(comp.sources || []), ..
   .filter((u) => /^https?:\/\//.test(u));
 
 const data = {
-  meta: { compiled: new Date().toISOString().slice(0, 10), world: WORLD, sources, map: gtadb ? { texture: ['assets/map/leonida-2k.jpg', 'assets/map/leonida-4k.jpg'], height: 'assets/map/height.png', credit: 'Map tiles and landmark positions: GTADB.org contributors (CC BY 4.0)' } : null },
+  meta: {
+    compiled: new Date().toISOString().slice(0, 10), world: WORLD, sources,
+    map: gtadb ? (() => {
+      // App units -> GTADB game metres (x east, y north), which the tile map uses directly.
+      const { tx0, ty0, Z } = gtadb.tiles, H = 100 / WORLD.h, k = 2 ** Z / 32, s = WORLD.metersPerUnit;
+      return {
+        tiles: 'assets/tiles/{z}/{z},{y},{x}.jpg', maxNativeZoom: 5,
+        toGame: { sx: s, ox: tx0 * 256 / k - 16384, sy: -s, oy: 16384 - ty0 * 256 / k },
+        credit: 'Map tiles and landmark positions: GTADB.org contributors (CC BY 4.0)',
+      };
+    })() : null,
+  },
   regions, locations, tasks,
   travelModifiers: flavor.travelModifiers,
   ambient: flavor.ambient,
